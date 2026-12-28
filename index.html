@@ -373,8 +373,22 @@ nav button{font-size:12px;padding:6px 1px}
 .keepsake{position:absolute;top:6%;width:17%;padding:0;min-height:0;border:2px solid white;box-shadow:0 2px 6px #0005;border-radius:12px}
 .keepsake .gift{border-radius:10px}
 .shortcuts{margin:10px 0 0}.shortcuts button{font-size:15px;padding:9px 2px}
+.fantasy{position:relative;display:flex;align-items:center;justify-content:space-evenly;overflow:hidden;height:185px;border-radius:22px;background:radial-gradient(circle at 30% 45%,#fff5b0,transparent 36%),linear-gradient(145deg,#79e2ec,#cdeccf 60%,#ffb48c)}
+.fantasy:after{content:'✦   ·    ✧    ·    ✦';color:#fff;position:absolute;inset:8px 0 auto;text-align:center;word-spacing:20px;font-size:23px}
+.fantasy.night{background:radial-gradient(circle at 25% 55%,#8963e9,transparent 46%),linear-gradient(150deg,#142148,#58448d,#eb91ac)}
+.fantasy svg{width:37%;align-self:end;filter:drop-shadow(0 5px 5px #33274444)}
+.fantasy i{font:normal 78px system-ui;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-9px) rotate(8deg)}}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px auto;max-width:330px}
+.mem button{aspect-ratio:1;border:3px solid white;box-shadow:0 3px #20304721}
+.cover{background:linear-gradient(135deg,#218e91,#075a68);font-size:28px;color:#ffe9aa}
+.shellkey{font-size:42px;padding:24px 0;background:#d6e5ec}
+.lit{background:#ffcb54;box-shadow:inset 0 0 0 4px #d68139;transform:scale(.92)}
+#speed,#jump{font-size:14px;padding:8px}#jump[hidden]{display:none}
+#fun{background:#524887;color:white;font-size:14px}
+@media(max-width:370px){header strong{font-size:19px}}
 </style>
-<header><strong>Duinhaven</strong><div><button id=speed onclick="cycle()">1×</button> <button onclick="skip()">+6 uur</button></div></header><div id=warn></div><main></main><nav></nav><dialog></dialog>
+<header><strong>Duinhaven</strong><div><button id=speed onclick="clockMenu()">1×</button> <button id=jump onclick="skip()">+6 uur</button></div></header><div id=warn></div><main></main><nav></nav><dialog></dialog>
 <script>
 const $=q=>document.querySelector(q),D=$('dialog'),pick=a=>a[Math.floor(Math.random()*a.length)],roll=n=>Math.floor(Math.random()*n),split=s=>s.split('|'),say=s=>pick(split(s)),clamp=x=>Math.max(0,Math.min(100,x)),foods=split('Aardbeien|Croissant|Ramen|Pizza|Pannenkoeken|Salade|Sushi|Schepijs|Tosti|Watermeloen|Paella|Appeltaart|Espresso|Cappuccino|Muntthee|Sinaasappelsap|Melk|Aardbeienmilkshake|Groene smoothie|Citroenlimonade|Warme chocolademelk|IJskoffie|Banaan|Appel|Peer|Druiven|Mandarijn|Ananas|Kiwi|Mango|Blauwe bessen|Kersen|Perzik|Kokosnoot|Honingmeloen|Frambozen|Avocado|Spiegeleieren|Roerei|Kruidenomelet|Gekookt ei|Toast met bacon|Yoghurt met granola|Appelhavermout|Cornflakes|Chiapudding|Fruitsalade|Bagel met roomkaas|Stokbrood ham|Clubsandwich|Avocadotoast|Broodje zalm|Boterham met kaas|Pindakaasbrood|Boterham hagelslag|Tonijnwrap|Panini kip|Tomatensoep|Pompoensoep|Erwtensoep|Uiensoep|Kippensoep|Cheeseburger met friet|Schnitzel met aardappels|Gebraden kip|Biefstuk met boontjes|Zalm met broccoli|Spaghetti bolognese|Lasagne|Penne pesto|Risotto met paddenstoelen|Ravioli|Taco’s met gehakt|Burrito|Nacho’s met kaas|Kipquesadilla|Chili con carne|Kipcurry met rijst|Pad thai|Nasi goreng|Kipsaté|Dumplings|Fish & chips|Broodje shoarma|Boerenkool met rookworst|Gehaktballen met puree|Falafel met hummus|Patat met mayo|Kroketten|Bitterballen|Uienringen|Kipnuggets|Hotdog|Saucijzenbroodje|Loempia’s|Pretzel|Popcorn|Chocoladetaart|Cheesecake|Tiramisu|Brownie|Roze donut|Belgische wafel|Stroopwafels|Poffertjes|Bosbessenmuffin|Kaneelbroodje|Chocoladekoekjes|Macarons|Chocoladevla|Crème brûlée|Aardbeientaart'),traits=split('Dromerig|Avontuurlijk|Verlegen|Grappig|Zorgzaam|Fanatiek'),hobbies=split('Fotografie|Surfen|Bakken|Muziek|Tuinieren|Schilderen'),skin=split('#ffe0bd|#e6a674|#a86543|#794535|#f6c397'),hair=split('#482b2a|#ee923b|#242435|#f7ce73|#974550|#5862a6'),shirt=split('#f36a58|#178f90|#eeaa28|#8570cd|#437cd1|#dd5982'),pastel=split('#ffbea0|#98dfce|#ffe39c|#d8c6ff|#a6d9fc|#ffc0d3'),names=split('Tess|Milo|Yara|Bo|Finn|Noor|Loek|Isa|Ravi|Fleur|Sam|Nova|Olivier|Jules|Mika|Elin|Puck|Robin|Luca|Evi|Mees|Roos|Daan|Liv|Sem|Omar|Jip|Aya|Bas|Lena|Pim|Ava|Noud|Kiki|Kai|Mo|Jet|Vera|Otis|Sil|Lou|Fien|Dex|Saar|Max|Bob|Pip|Ida')
 let S={t:9,p:[],log:[],album:[],links:{},cash:45},tab=0,rate=1,focusId=0
@@ -401,7 +415,8 @@ ${sleep?'<path d="M-7 0q7 6 14 0" fill="none" stroke="#332126" stroke-width="3"/
 ${['','','<path d="M22 30l15-9m-12 15l15-9" stroke="#ffca4c" stroke-width="4" stroke-linecap="round"/>','<circle cx="17" cy="65" r="4" fill="#ffda54"/><circle cx="103" cy="65" r="4" fill="#ffda54"/>'][p.mark]}</g></svg>`}
 const time=()=> 'Dag '+(1+Math.floor(S.t/24))+' · '+String(S.t%24).padStart(2,'0')+':00'
 function log(msg,people=[],big=false){let e={msg,t:time(),big};S.log.unshift(e);S.log.length=Math.min(150,S.log.length);if(big)S.album.unshift(e);for(let p of people){p.mem.unshift(e);p.mem.splice(15)}}
-if(!S.p.length){for(let i=0;i<6;i++)S.p.push({...make(),tr:i,ho:i,c:i,cut:i%5,s:[0,2,1,4,3,0][i],h:i,gl:i%3===1});P(0).v[0]=23;log('De eerste zes bewoners zijn er! Tik op Tess om haar eten te geven.',[],true)}
+const fresh=!S.p.length
+if(fresh){for(let i=0;i<6;i++)S.p.push({...make(),tr:i,ho:i,c:i,cut:i%5,s:[0,2,1,4,3,0][i],h:i,gl:i%3===1});P(0).v[0]=23;log('De eerste zes bewoners zijn er! Tik op Tess om haar eten te geven.',[],true)}
 const trips=[
 ['Strand','We vonden een fles met een briefje. Er stond alleen ‘help, mijn pen lekt’.|We hebben een zandkasteel met vloerverwarming gebouwd.|Mijn slippers zijn weggespoeld. Eentje is al terug.|Een krab wilde mee op de foto.|We telden de golven tot we allebei onze tel kwijt waren.'],
 ['Koffiehuis','Er zat een hartje in mijn schuim. Toeval?|Ons tafeltje wiebelde op de maat van de muziek.|De taart was op. We hebben de kruimels eerlijk verdeeld.|We hebben allebei dezelfde gekke bestelling.|Ik kreeg een extra koekje van de barista.'],
@@ -522,7 +537,7 @@ speak(a,quote);b.line=old!==r.stage?quote:r.fight?'Ik heb even tijd voor mezelf 
 log(msg+' ‘'+quote+'’',[a,b],old!==r.stage)
 }
 function tick(){
-S.t++;if(S.t%24===0)today();let h=S.t%24,awake=[]
+S.t++;if(S.t%24===0){today();strange()};let h=S.t%24,awake=[]
 if(h===8)S.cash+=15
 for(let p of S.p){
 if(p.crush!=null&&S.t-p.since>96)release(p,'Ik ben klaar voor iets nieuws.')
@@ -532,7 +547,7 @@ for(let p of [...S.p]){detail(p);if(h===8)p.v[3]=clamp(p.v[3]+score(p)*2);
 let v=p.v;v[0]=clamp(v[0]-3);v[2]=clamp(v[2]-(p.tr===2?1:2));v[3]=clamp(v[3]+(Math.min(...v.slice(0,3))<25?-4:1))
 if(kid(p)&&S.t-p.birth===72){log(p.n+' is nu een kind en gaat op ontdekking!', [p],true)}
 if(punch(p,h))continue
-if(h<7||h>=23||v[1]<15){p.act='Slapen';v[1]=clamp(v[1]+13);p.line='Zzz…';continue}
+if(h<7||h>=23||v[1]<15){p.act='Slapen';dreamFor(p);v[1]=clamp(v[1]+13);p.line='Zzz…';continue}
 v[1]=clamp(v[1]-4)
 if(v[0]<14){p.act='Even eten';v[0]+=43;p.line='Ik heb zelf iets lekkers gepakt.';continue}
 if(age(p)<3){p.act='Bij familie';p.line=say('Agu!|Ba-ba-ba!|Giechel!');v[2]=80;continue}
@@ -543,23 +558,69 @@ for(let n=0;n<Math.ceil(S.p.length/7)&&awake.length>1;n++){
 let a=pick(awake),b=awake.includes(P(a.crush))&&roll(2)?P(a.crush):awake.includes(P(a.mate))&&roll(3)?P(a.mate):pick(awake.filter(p=>p!==a))
 meet(a,b);awake=awake.filter(p=>p!==a&&p!==b)}
 }
-function cycle(){rate=({1:4,4:12,12:0,0:1})[rate];$('#speed').textContent=rate?rate+'×':'Ⅱ'}
-function skip(){for(let i=0;i<6;i++)tick();render()}
-let acc=0;setInterval(()=>{if(!D.open&&!document.hidden&&rate&&(acc+=rate)>=24){acc-=24;tick();render()}},250)
+function stamp(d=new Date()){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours())/3600000}
+function pad(n){return String(n).padStart(2,'0')}
+function clockText(){return 'Dag '+day()+' · '+pad(S.t%24)+':'+(S.real?pad(new Date().getMinutes()):'00')}
+function clockMenu(){
+ show('Tijd instellen','<article><b>'+clockText()+'</b><p>Realtime volgt de lokale klok. Bij het openen rekenen we maximaal zeven dagen door. Tijdens een bezoek wordt het eiland bijgewerkt zodra je afsluit.</p>'+(S.real?'Realtime staat aan.':'Bij inschakelen gaat de simulatie '+((new Date().getHours()-S.t%24+24)%24)+' uur vooruit tot het huidige uur.')+'</article>'+btn('Realtime · '+pad(new Date().getHours())+':'+pad(new Date().getMinutes()),'setClock(-1)','wide go')+'<p>Speeltempo · 1× is één speluur per zes seconden.</p><div class=grid>'+[0,1,4,12].map(n=>btn(n?n+'×':'Pauze','setClock('+n+')')).join('')+'</div>')
+}
+function setClock(n){
+ if(S.real)syncClock()
+ if(n===-1&&!S.real){
+  let count=(new Date().getHours()-S.t%24+24)%24
+  while(count--)tick()
+  S.wall=stamp()
+ }
+ S.offerClock=false;S.real=n===-1;rate=S.rate=S.real?0:n;acc=0;D.close();render()
+}
+function syncClock(){
+ if(!S.real)return false
+ let now=stamp(),hours=now-S.wall
+ if(!hours)return false
+ S.wall=now
+ if(hours<0){let shift=new Date().getHours()-S.t%24;S.t+=shift;if(S.t<0)S.t+=24;for(let p of S.p){if(p.shift)p.shift.end+=shift;if(kid(p))p.birth+=shift}return true}
+ let count=hours>168?144+hours%24:hours
+ for(let i=0;i<count;i++)tick()
+ if(hours>=6)S.recap={hours,count}
+ return true
+}
+function refreshClock(){
+ if(document.hidden||D.open||!S.real)return
+ if(syncClock())render()
+ else if($('#clockNow'))$('#clockNow').textContent=clockText()
+}
+let acc=0
+setInterval(()=>{if(D.open||document.hidden)return;if(S.real){refreshClock();return}if(rate&&(acc+=rate)>=24){acc-=24;tick();render()}},250)
+document.addEventListener('visibilitychange',refreshClock)
+window.addEventListener('pageshow',refreshClock)
+function launch(){
+ let now=new Date()
+ if(S.real===undefined){
+ S.real=fresh;S.offerClock=!fresh
+ if(fresh){S.t=now.getHours();S.wall=stamp();S.log[0].t=clockText()
+ for(let p of S.p){if(p.since!=null)p.since=S.t;if(S.t<7||S.t>=23){p.act='Slapen';dreamFor(p);p.line='Zzz…'}else punch(p,S.t)}}
+ }
+ rate=S.real?0:S.rate??1
+ strange();syncClock();render()
+}
+function skip(){if(S.real)return clockMenu();for(let i=0;i<6;i++)tick();render()}
 function stage(p){return `<div class=stage style="--c:${pastel[p.c]}"><b>⌂ ${p.home+1}</b>${face(p)}<i>${mood(p)}</i></div>`}
 const btn=(s,f,c='wide')=>`<button class="${c}" onclick="${f}">${s}</button>`,entries=l=>l.map(e=>`<article><small>${e.big?'★ ':''}${e.t}</small>${e.msg}</article>`).join('')
-function render(){today();S.p.forEach(detail);S.p.forEach(initWork);
+function render(){
+$('#speed').textContent=S.real?'◷ Realtime ▾':(rate?rate+'×':'Pauze')+' ▾'
+$('#jump').hidden=!!S.real
+today();S.p.forEach(detail);S.p.forEach(initWork);
 save()
 $('nav').innerHTML=['🏝️ Eiland','📖 Dagboek','💗 Album','⚙️ Spel'].map((s,i)=>btn('<span>'+s.split(' ')[0]+'</span>'+s.split(' ')[1],'tab='+i+';render();scrollTo(0,0)',i===tab?'on':'')).join('')+btn('<span>🛋️</span>Wonen','storeHomes()','')
-$('main').innerHTML=tab===0?`<div class=row style="margin-bottom:10px"><b>${time()}</b><b>🐚 ${S.cash}</b></div>${mapView()}<div class="grid shortcuts"><button onclick="openGifts()">🎁 Cadeaus</button><button onclick="workList()">💼 Banen</button></div><button id=news onclick="tab=1;render()">${S.log[0].msg}</button><h3>Bewoners · ${S.p.length} ${S.p.length<48?btn('＋ Nieuw','edit()','go'):''}</h3><div class=grid>${S.p.map(p=>btn(stage(p)+p.n+'<small>'+p.act+'</small>','profile('+p.i+')','card')).join('')}</div>`:tab===1?'<h3>Dagboek</h3>'+entries(S.log):tab===2?heartBoard()+'<h3>Familiealbum</h3>'+S.p.filter(p=>p.mate>p.i).map(p=>btn(p.n+' & '+P(p.mate).n+' · '+stages[bond(p,P(p.mate)).stage],'profile('+p.i+')')).join('')+entries(S.album):`<h2>Duinhaven · 0.6</h2><article><b>Cadeaus en werk</b><p>In de cadeauwinkel staan 125 cadeaus en elke dag vijf aanbiedingen. Geef de dagwens om de geluksbalk te vullen. Een hartje betekent dat het cadeau bij de hobby of het karakter past. Kies Ontvangen om een ander cadeau in de woning te tonen.</p>Volwassenen werken automatisch. Na drie diensten volgt promotie, tot niveau vijf. Via Banen kun je voor iemand een andere baan kiezen.</article><article>Tik op een plek om te zien wie er is of om twee bewoners uit te nodigen. Onder Huizen kun je elk huishouden bezoeken. Wie op pad is zie je op de bestemming.<p>Bij Wonen kies je een compleet interieur. Zes zijn gratis. Tot dag 19 komen er nieuwe collecties bij. Een passend interieur geeft iedere ochtend tien gelukspunten. In het album zie je geheime liefdes en kun je advies geven. Alleen volwassenen worden verliefd.</p></article><article>Elke 6 seconden verstrijkt een uur op 1×. Tik op de snelheid voor 4×, 12× of pauze. Tijdens een bezoek en op de achtergrond staat de klok stil.<p>Bewoners eten zelf als ze erg veel trek krijgen. Via Markt of Eten geven kies je uit vijf willekeurige producten per speeldag. Er is altijd gratis fruit. Ieder product komt aan bod voor de categorie opnieuw wordt geschud. Ontdek ieders favoriet voor extra geluk. Elke ochtend om acht uur krijg je 15 schelpen.</p>Laat twee volwassenen vaker samen op pad gaan. Geef ze tijd tussen afspraken. Ze kunnen verliefd worden, trouwen, verhuizen en één kindje krijgen. Na drie dagen wordt een baby een kind. Kinderen blijven kind.<p>Er is plek voor 48 bewoners, inclusief baby's. Houd dus ruimte vrij!</p></article><article>Je eiland wordt lokaal in deze browser bewaard. Het dagboek toont de laatste 150 gebeurtenissen. Mijlpalen blijven in het album.</article>`
+$('main').innerHTML=tab===0?`<div class=row style="margin-bottom:10px"><b id=clockNow>${clockText()}</b><b>🐚 ${S.cash}</b><button id=fun onclick="hub()">Eilandpret</button></div>${S.offerClock?btn('◷ Nieuw · Kies realtime of speeltempo','clockMenu()'):''}${S.recap?btn('Welkom terug · '+S.recap.count+' uur bijgewerkt ✕','delete S.recap;tab=1;render()'):''}${mapView()}<div class="grid shortcuts"><button onclick="openGifts()">🎁 Cadeaus</button><button onclick="workList()">💼 Banen</button></div>${!S.odd.choice?btn(odd[S.odd.id][0]+' '+odd[S.odd.id][1]+' ›','oddView()','wide heart'):''}<button id=news onclick="tab=1;render()">${S.log[0].msg}</button><h3>Bewoners · ${S.p.length} ${S.p.length<48?btn('＋ Nieuw','edit()','go'):''}</h3><div class=grid>${S.p.map(p=>btn(stage(p)+p.n+'<small>'+p.act+'</small>','profile('+p.i+')','card')).join('')}</div>`:tab===1?'<h3>Dagboek</h3>'+entries(S.log):tab===2?heartBoard()+'<h3>Familiealbum</h3>'+S.p.filter(p=>p.mate>p.i).map(p=>btn(p.n+' & '+P(p.mate).n+' · '+stages[bond(p,P(p.mate)).stage],'profile('+p.i+')')).join('')+entries(S.album):`<h2>Duinhaven · 0.7</h2>${btn('Tijd instellen','clockMenu()','wide go')}<article>Via Eilandpret speel je drie spellen, ontdek je dromen en bepaal je de afloop van een bijzondere gebeurtenis. Per spel kun je eenmaal per dag acht schelpen verdienen. Elke bewoner bewaart vijf dromen.</article><article><b>Cadeaus en werk</b><p>In de cadeauwinkel staan 125 cadeaus en elke dag vijf aanbiedingen. Geef de dagwens om de geluksbalk te vullen. Een hartje betekent dat het cadeau bij de hobby of het karakter past. Kies Ontvangen om een ander cadeau in de woning te tonen.</p>Volwassenen werken automatisch. Na drie diensten volgt promotie, tot niveau vijf. Via Banen kun je voor iemand een andere baan kiezen.</article><article>Tik op een plek om te zien wie er is of om twee bewoners uit te nodigen. Onder Huizen kun je elk huishouden bezoeken. Wie op pad is zie je op de bestemming.<p>Bij Wonen kies je een compleet interieur. Zes zijn gratis. Tot dag 19 komen er nieuwe collecties bij. Een passend interieur geeft iedere ochtend tien gelukspunten. In het album zie je geheime liefdes en kun je advies geven. Alleen volwassenen worden verliefd.</p></article><article>Realtime volgt je telefoon. Het eiland werkt per heel uur bij. Na afwezigheid worden maximaal zeven dagen ingehaald. In de versnelde standen pauzeert het spel bij bezoeken en op de achtergrond.<p>Bewoners eten zelf als ze erg veel trek krijgen. Via Markt of Eten geven kies je uit vijf willekeurige producten per speeldag. Er is altijd gratis fruit. Ieder product komt aan bod voor de categorie opnieuw wordt geschud. Ontdek ieders favoriet voor extra geluk. Elke ochtend om acht uur krijg je 15 schelpen.</p>Laat twee volwassenen vaker samen op pad gaan. Geef ze tijd tussen afspraken. Ze kunnen verliefd worden, trouwen, verhuizen en één kindje krijgen. Na drie dagen wordt een baby een kind. Kinderen blijven kind.<p>Er is plek voor 48 bewoners, inclusief baby's. Houd dus ruimte vrij!</p></article><article>Je eiland wordt lokaal in deze browser bewaard. Het dagboek toont de laatste 150 gebeurtenissen. Mijlpalen blijven in het album.</article>`
 }
 let current=()=>P(focusId)
 function show(title,html){D.innerHTML='<h3>'+title+btn('✕','D.close();render()','')+'</h3>'+html;if(!D.open)D.showModal();D.scrollTop=0;save()}
 function profile(i=focusId){focusId=i;let p=P(i);detail(p)
-show(p.n+' · '+(kid(p)?age(p)<3?'Baby':'Kind':traits[p.tr]),(trips.some(t=>t[0]===p.act)?'<div class=location style="background-position:'+district.indexOf(trips.findIndex(t=>t[0]===p.act))%3*50+'% '+Math.floor(district.indexOf(trips.findIndex(t=>t[0]===p.act))/3)*50+'%">'+face(p)+'</div>':homeScene(p))+(p.act==='Smullen'&&p.lastMeal!=null?'<span class="photo food'+p.lastMeal+'" style="width:95px;margin:6px auto"></span>':'')+'<center>'+(working(p)?jobs[p.job][0]+' · ':'')+p.act+' · '+hobbies[p.ho]+'</center><div class=bubble>“'+p.line+'”</div>'+['Verzadiging','Energie','Gezelschap','Geluk'].map((l,j)=>'<div class=row>'+l+'<progress max=100 value='+p.v[j]+'></progress></div>').join('')+btn('Huis '+(p.home+1)+' · Meubelzaak · '+styles[p.taste]+' ♥','decorate()')+'<p class=grid>'+btn('Eten geven','food()','go')+btn('Praten','talk()','')+btn('Cadeau geven','openGifts()','heart')+(kid(p)?'':btn('Werk','career()',''))+(working(p)?'<small>Dienst tot '+p.shift.end%24+'.00 uur</small>':(age(p)>=3?btn('Samen uit','out()',''):'')+btn('Laten rusten','rest()',''))+btn('Aanpassen','edit(focusId)','')+btn('Contacten','links()','')+(kid(p)?'':btn(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':'Gevoelens','feelings()','heart'))+'</p><b>Herinneringen</b>'+entries(p.mem))}
+show(p.n+' · '+(kid(p)?age(p)<3?'Baby':'Kind':traits[p.tr]),(trips.some(t=>t[0]===p.act)?'<div class=location style="background-position:'+district.indexOf(trips.findIndex(t=>t[0]===p.act))%3*50+'% '+Math.floor(district.indexOf(trips.findIndex(t=>t[0]===p.act))/3)*50+'%">'+face(p)+'</div>':homeScene(p))+(p.act==='Smullen'&&p.lastMeal!=null?'<span class="photo food'+p.lastMeal+'" style="width:95px;margin:6px auto"></span>':'')+'<center>'+(working(p)?jobs[p.job][0]+' · ':'')+p.act+' · '+hobbies[p.ho]+'</center><div class=bubble>“'+p.line+'”</div>'+['Verzadiging','Energie','Gezelschap','Geluk'].map((l,j)=>'<div class=row>'+l+'<progress max=100 value='+p.v[j]+'></progress></div>').join('')+btn('Huis '+(p.home+1)+' · Meubelzaak · '+styles[p.taste]+' ♥','decorate()')+'<p class=grid>'+btn('Eten geven','food()','go')+btn('Minigames','hub()','')+(p.dreams?.length?btn('Dromen','dreamBook()','heart'):'')+btn('Praten','talk()','')+btn('Cadeau geven','openGifts()','heart')+(kid(p)?'':btn('Werk','career()',''))+(working(p)?'<small>Dienst tot '+p.shift.end%24+'.00 uur</small>':(age(p)>=3?btn('Samen uit','out()',''):'')+btn('Laten rusten','rest()',''))+btn('Aanpassen','edit(focusId)','')+btn('Contacten','links()','')+(kid(p)?'':btn(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':'Gevoelens','feelings()','heart'))+'</p><b>Herinneringen</b>'+entries(p.mem))}
 function back(t,s){show(t,btn('‹ '+current().n,'profile()')+s)}
 function links(){let p=current();back('Contacten',S.p.filter(q=>q!==p).map(q=>{let r=bond(p,q);return btn(q.n+' · '+(q.parents.includes(p.i)?'Kind':p.parents.includes(q.i)?'Ouder':r.fight?'Ruzie':r.x?stages[r.stage]:'Onbekend')+'<small>Huis '+(q.home+1)+' · Band '+r.x+'/100</small>','profile('+q.i+')')}).join(''))}
-function rest(){let p=current();p.act='Slapen';p.v[1]=100;p.line='Nog vijf minuutjes…';profile()}
+function rest(){let p=current();p.act='Slapen';dreamFor(p);p.v[1]=100;p.line='Nog vijf minuutjes…';profile()}
 function talk(){let p=current(),v=p.v;v[2]=clamp(v[2]+22);v[3]=clamp(v[3]+9);if(!working(p))p.act='Kletsen'
 if(green(p)){p.line=say('Ik probeer niet steeds aan @ en # te denken.|Ik weet dat ik jaloers klink. Ik mis de aandacht van @.|Waarom werd ik zo stil toen ik @ met # zag?').replace('@',P(p.envy.who).n).replace('#',P(p.envy.rival).n);return profile()}
 if(p.crush!=null&&v[0]>=32&&roll(3)!==0){
@@ -768,5 +829,122 @@ if(singles.length>=3){
 let [q,a,b]=singles
 for(let p of [a,b]){let r=bond(p,q);r.x=Math.max(24,r.x);r.stage=1;r.at=S.t;fancy(p,q)}
 }}
-S.hearts=true;D.onclose=render;render()
+const visions=[
+['🐋','De walvistram','Een blauwe walvis stopte voor mijn raam. Op zijn rug zat een conducteur met een piepkleine pet.','Instappen','We doken onder het eiland. Aan de onderkant groeide een tweede dorp, op zijn kop.','Kaartje vragen','Ik kreeg een schelp met mijn naam erop. Hij fluisterde de volgende halte.'],
+['🪐','De kleine planeet','De maan lag in een bloempot en wilde naar huis.','Water geven','Ze groeide en groeide. De tuin kreeg zijn eigen getijden.','Omhoog gooien','Ze bleef aan een wolk hangen en slingerde de hele nacht.'],
+['🍕','De pizzazon','De zon was een pizza. Telkens als ik knipperde verdween er een punt.','Een hap nemen','De lucht smaakte naar basilicum en de zee werd tomatensoep.','Een punt bewaren','Ik stopte hem in mijn zak. Sindsdien heb ik zelfs in het donker zonlicht.'],
+['🐈','Het kattenorkest','Alle stoelen in de danszaal waren bezet door katten in rokkostuum.','Dirigeren','Bij de eerste noot gingen ze allemaal tegelijk spinnen. De vloer trilde.','Meespelen','Mijn viool miauwde. Het publiek gooide bolletjes wol op het podium.'],
+['⏰','De tijdwinkel','Bij een kraampje kon ik minuten kopen. Een uur kostte precies één herinnering.','Een uur kopen','Ik vergat waarom ik kwam. Gelukkig had ik nu een uur om erachter te komen.','De klok omdraaien','De regen vloog terug naar de wolken. Ik zwaaide een druppel uit.'],
+['🦆','De eendenkoning','Een eend met een gouden kroon wees mij aan als minister van de plassen.','Plassen verbinden','Voor ik het wist voeren we in een badkuip naar een nieuw continent.','Een toespraak houden','Ik zei één keer kwak en kreeg een staande ovatie.'],
+['🚪','Deur op zee','Midden op zee stond mijn voordeur. In het sleutelgat scheen een lichtje.','Aankloppen','Ik deed zelf open. We bleven samen ontbijten tot ik wakker werd.','Door het gat kijken','Aan de andere kant keek een reusachtige goudvis terug.'],
+['🎈','Het zwevende huis','Mijn huis dreef weg aan een tros ballonnen. De buren zwaaiden met theedoeken.','Anker uitgooien','Het anker bleef achter de vuurtoren haken. Ik draaide rondjes tot de ochtend.','Verder vliegen','Op een wolk vond ik een terras. De ober schonk regenbooglimonade.'],
+['🧀','De kaasberg','Ik stond op een berg kaas. Uit elk gat klonk een andere melodie.','Meezingen','Alle muizen kwamen tevoorschijn voor een polonaise.','Naar beneden glijden','Ik landde op een boterham zo groot als het strand.'],
+['🦋','De vlinderpost','Een vlinder bezorgde een brief van mijn toekomstige zelf.','Openmaken','Er stond alleen: vergeet morgen je paraplu niet. Toen begon het confetti te regenen.','Terugschrijven','Ik stuurde een tekening van de haven. De vuurtoren knipperde terug.'],
+['🌵','De cactuskapper','Een cactus wilde een nieuw kapsel. Ik had alleen een kam en een gieter.','De kam pakken','De stekels vormden een keurige zijscheiding. De cactus gaf een knipoog.','De gieter pakken','Er bloeiden honderd roze bloemen. De kapper naast ons nam meteen een foto.'],
+['🚂','De kussentrein','De trein naar dromenland had mijn kussen als locomotief.','Doorlopen','In de laatste wagon vond ik alle sokken die ooit verdwenen zijn.','Gaan liggen','De conducteur dekte mij toe met de hele sterrenhemel.']
+]
+const odd=[
+['🛸','Vliegende schotels','Boven de markt zweven twaalf porseleinen bordjes.','Vang ze met een net','De bakker koopt de hele stapel.',8,'Organiseer een show','Een luchtballet boven de daken. Iedereen klapt mee.'],
+['🦀','Krabbenrace','Een groep krabben heeft zich bij de startlijn verzameld.','Zet een kraam neer','De limonade is binnen vijf minuten op.',6,'Doe zijwaarts mee','De bewoners finishen allemaal tegelijk.'],
+['🦩','Roze invasie','Flamingo’s nemen de haven over. Alle boten staan scheef.','Verhuur verrekijkers','Vogelaars staan in de rij op de kade.',9,'Geef dansles','Het eiland leert op één been te dansen.'],
+['🌈','Een dubbele regenboog','Beide uiteinden komen uit bij hetzelfde bankje.','Graaf eronder','Onder de zitting ligt een zak schelpen.',12,'Maak een groepsfoto','Iedereen staat erop, zelfs de meeuwen.'],
+['🥞','Pannenkoekenregen','Boven de vuurtoren hangt een wolk die pannenkoeken regent.','Open een afhaalloket','De stroop is uitverkocht.',7,'Houd een picknick','De hele buurt schuift aan.'],
+['🦖','Reusachtige voetsporen','In het zand loopt een spoor van drie tenen richting zee.','Geef een rondleiding','De bezoekers geloven elk woord.',8,'Volg het spoor','Het blijkt een hond met enorme sloffen. Iedereen ligt dubbel.'],
+['🐑','Wolken op straat','Een kudde wolken graast op het plein.','Scheer de wolken','De winkel verkoopt nu luchtige truien.',10,'Maak een springkussen','Het hele dorp stuitert naar huis.'],
+['🪩','Discovuurtoren','De vuurtoren projecteert gekleurde stippen op de daken.','Verkoop lichtstaafjes','De hele pier licht op.',7,'Start een straatfeest','Tot aan de haven wordt gedanst.'],
+['🧲','Magnetische fontein','Alle lepeltjes vliegen ineens richting de fontein.','Open een lepelmuseum','De bezoekers komen van ver.',6,'Bouw een klokkenspel','De wind speelt een vrolijk deuntje.'],
+['🐙','Achtarmige barista','Een octopus tapt acht cappuccino’s tegelijk.','Help in de zaak','De octopus deelt de fooi.',9,'Proef het schuim','Op elk kopje verschijnt een ander portret.']
+]
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=roll(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function dreamFor(p){
+ let night=Math.floor((S.t+1)/24)
+ if(p.dreamNight===night)return
+ p.dreamNight=night;p.dreams??=[]
+ let id=pick(visions.map((_,i)=>i).filter(i=>!p.dreams.some(d=>d.id===i)))
+ p.dreams.unshift({id,t:time(),choice:null});p.dreams.splice(5)
+}
+function scene(icon,p,night=false){
+ return '<div class="fantasy '+(night?'night':'')+'"><i>'+icon+'</i>'+face(p,true)+'</div>'
+}
+function dreamBook(i=focusId,n=0){
+ focusId=i;let p=P(i),d=p.dreams?.[n]
+ if(!d)return back('Dromen','<p>Kom terug na een dutje of kijk vannacht nog eens.</p>')
+ let v=visions[d.id]
+ back('Dromen van '+p.n,scene(v[0],p,true)+'<article><small>'+d.t+'</small><b>'+v[1]+'</b><p>'+v[2]+'</p>'+(d.choice===null?[3,5].map(k=>btn(v[k],'endDream('+n+','+k+')','wide go')).join(''):'<b>'+v[d.choice]+'</b><p>'+v[d.choice+1]+'</p>')+'</article>'+p.dreams.map((o,k)=>k===n?'':btn(visions[o.id][0]+' '+visions[o.id][1],'dreamBook(focusId,'+k+')')).join(''))
+}
+function endDream(n,k){let p=current(),d=p.dreams[n];if(d.choice!==null)return;d.choice=k;p.v[3]=clamp(p.v[3]+10);log(p.n+' droomde over ‘'+visions[d.id][1]+'’. '+visions[d.id][k+1],[p]);dreamBook(p.i,n)}
+function strange(){
+ if(S.odd?.day===day())return
+ if(!S.deck?.length)S.deck=shuffle(odd.map((_,i)=>i))
+ let id=S.deck.pop();S.odd={id,day:day(),star:pick(S.p).i}
+ if(day()>1)log('Nieuw op het eiland · '+odd[id][1])
+}
+function oddView(){
+ let e=S.odd,v=odd[e.id]
+ show(v[1],scene(v[0],P(e.star))+'<article><small>Dag '+e.day+' · '+P(e.star).n+' vertelt</small><p>'+v[2]+'</p>'+(e.choice?'<b>'+v[e.choice]+'</b><p>'+v[e.choice+1]+'</p>':btn(v[3]+' · 🐚 '+v[5],'decideOdd(3)','wide go')+btn(v[6]+' · +12 geluk voor iedereen','decideOdd(6)'))+'</article>')
+}
+function decideOdd(k){
+ let e=S.odd;if(e.choice)return
+ e.choice=k;let v=odd[e.id]
+ if(k===3)S.cash+=v[5];else S.p.forEach(p=>p.v[3]=clamp(p.v[3]+12))
+ log(v[0]+' '+v[k+1],[P(e.star)]);oddView()
+}
+function hub(){
+ let e=S.odd,v=odd[e.id]
+ show('Eilandpret',btn(v[0]+' '+v[1]+'<small>'+(e.choice?'Afgerond':'Kies wat er gebeurt')+'</small>','oddView()')+'<h3>Speel met een bewoner</h3><select aria-label="Speel met" onchange="focusId=this.selectedIndex;hub()">'+S.p.map(p=>'<option '+(p.i===focusId?'selected':'')+'>'+p.n+'</option>').join('')+'</select>'+games.map((g,i)=>btn(g+'<small>Record '+(S.records?.[i]||0)+' · '+(S.prizes?.[i]===day()?'Dagprijs verdiend':'Win 🐚 8')+'</small>','startMini('+i+')')).join('')+'<h3>Droomboek</h3>'+S.p.map(p=>p.dreams?.length?btn(p.n+' · '+visions[p.dreams[0].id][1],'dreamBook('+p.i+')'):'').join('')+(!S.p.some(p=>p.dreams?.length)?'<small>Laat iemand rusten voor de eerste droom.</small>':''))
+}
+const games=['🍓 Zoek de paren','🎁 Wat kost meer?','🐚 Schelpenreeks'],symbols=['🐚','🐠','🦀','🐬']
+let mini
+function startMini(k){
+ let a=shuffle(foods.map((_,i)=>i)).slice(0,6)
+ mini={k,tries:0,tiles:shuffle(a.concat(a)),found:[],first:null,score:0,seq:[],lock:false}
+ show(games[k],btn('‹ Eilandpret · '+current().n,'mini=null;hub()')+'<section id=play></section>')
+ if(k===0)memory();if(k===1)priceRound();if(k===2)sequence()
+}
+function live(m){return m===mini&&D.open&&$('#play')&&!m.done}
+function finish(win){
+ let m=mini;if(!live(m))return
+ m.done=true;S.records??={};S.prizes??={}
+ S.records[m.k]=Math.max(S.records[m.k]||0,m.score)
+ let prize=win&&S.prizes[m.k]!==day()
+ if(prize){S.prizes[m.k]=day();S.cash+=8;let p=current();p.v[3]=clamp(p.v[3]+12);p.v[2]=clamp(p.v[2]+15);log(p.n+' won bij '+games[m.k]+' en verdiende 8 schelpen.',[p])}
+ $('#play').innerHTML=scene(win?'🏆':'🌊',current())+'<article><b>'+(win?'Gewonnen!':'Nog een poging?')+'</b><p>Score '+m.score+' · Record '+S.records[m.k]+'</p>'+(prize?'Dagprijs · +8 schelpen':win?'De dagprijs is al binnen.':'')+'</article>'+btn('Opnieuw','startMini('+m.k+')','wide go')
+ save()
+}
+function memory(second=-1){
+ let m=mini
+ $('#play').innerHTML='<p>Vind zes paren in twaalf beurten.</p><b>'+m.tries+'/12 beurten · '+m.found.length+'/6 paren</b><div class=mem>'+m.tiles.map((id,i)=>'<button aria-label="Kaart '+(i+1)+'" class="'+(m.first===i||second===i||m.found.includes(id)?'photo food'+id:'cover')+'" onclick="turnTile('+i+')">'+(m.first===i||second===i||m.found.includes(id)?'':'✦')+'</button>').join('')+'</div>'
+}
+function turnTile(i){
+ let m=mini;if(m.lock||m.found.includes(m.tiles[i])||m.first===i)return
+ if(m.first===null){m.first=i;return memory()}
+ m.lock=true;m.tries++
+ let good=m.tiles[m.first]===m.tiles[i]
+ if(good)m.found.push(m.tiles[i])
+ memory(i);m.score=m.found.length*10
+ setTimeout(()=>{if(!live(m))return;m.first=null;m.lock=false;if(m.found.length===6){m.score+=12-m.tries;finish(true)}else if(m.tries>=12)finish(false);else memory()},good?450:950)
+}
+function priceRound(){
+ let m=mini,a=pick(allGifts),b=pick(allGifts.filter(i=>giftCost[i]!==giftCost[a]));m.pair=[a,b];m.lock=false
+ $('#play').innerHTML='<p>Wat is duurder zonder korting? Haal 4 van 5.</p><b>Ronde '+(m.tries+1)+' · '+m.score+' goed</b><p class=grid>'+m.pair.map((i,k)=>btn(giftImage(i)+giftNames[i],'priceAnswer('+k+')','product')).join('')+'</p><div id=verdict></div>'
+}
+function priceAnswer(k){
+ let m=mini;if(m.lock)return;m.lock=true;m.tries++
+ let prices=m.pair.map(i=>giftCost[i]),right=prices[k]>prices[1-k]
+ if(right)m.score++
+ $('#verdict').innerHTML='<article>'+(right?'Goed!':'Helaas!')+' Links 🐚 '+prices[0]+' · rechts 🐚 '+prices[1]+'</article>'+btn(m.tries===5?'Uitslag':'Volgende',m.tries===5?'finish(mini.score>=4)':'priceRound()','wide go')
+}
+function sequence(){
+ let m=mini;m.seq.push(roll(4));m.step=0;m.lock=true
+ $('#play').innerHTML='<p>Onthoud de volgorde. Haal zes rondes.</p><b id=cue>Ronde '+m.seq.length+' · Kijk goed</b><p class=grid>'+symbols.map((s,i)=>btn(s,'echoTile('+i+')','shellkey')).join('')+'</p>'
+ m.seq.forEach((v,i)=>setTimeout(()=>{if(!live(m))return;let el=D.querySelectorAll('.shellkey')[v];el.classList.add('lit');setTimeout(()=>el.classList.remove('lit'),440)},500+700*i))
+ setTimeout(()=>{if(!live(m))return;m.lock=false;$('#cue').textContent='Jouw beurt · 0/'+m.seq.length},500+m.seq.length*700)
+}
+function echoTile(i){
+ let m=mini;if(m.lock)return
+ if(i!==m.seq[m.step])return finish(false)
+ $('#cue').textContent='Jouw beurt · '+(++m.step)+'/'+m.seq.length
+ if(m.step===m.seq.length){m.score++;if(m.score===6)return finish(true);m.lock=true;setTimeout(()=>{if(live(m))sequence()},380)}
+}
+S.hearts=true;D.onclose=()=>{mini=null;syncClock();render()};launch()
 </script></html>
