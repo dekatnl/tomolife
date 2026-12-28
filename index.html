@@ -661,7 +661,7 @@ let S={t:9,p:[],log:[],album:[],links:{},cash:45},tab=0,rate=1,focusId=0
 try{S=JSON.parse(localStorage.duinhaven1)||S}catch{}
 function save(){try{localStorage.duinhaven1=JSON.stringify(S)}catch{$('#warn').textContent='Opslaan lukt hier niet. Gebruik een gewone browser.'}}
 function make(){let i=S.p.length;return {i,n:names.find(n=>!S.p.some(p=>p.n===n))||'Buurtgenoot '+i,s:roll(5),h:roll(6),c:roll(6),cut:roll(100),gl:roll(2),nature:roll(24),tr:roll(6),ho:roll(6),fav:roll(foods.length),v:[55,88,60,78],act:'Thuis',home:i,mate:null,parents:[],birth:null,line:'Ik heb de dozen nog niet eens uitgepakt. Kom je binnen?',mem:[]}}
-const P=i=>S.p[i],age=p=>p.birth===null?99:Math.floor((S.t-p.birth)/24),kid=p=>p.birth!==null&&!p.graduated&&age(p)<15,mood=p=>p.act==='Slapen'?'💤':green(p)?'💚':p.v[0]<32?'🍴':p.v[1]<27?'🥱':p.v[2]<30?'🥺':p.v[3]<42?'😔':dialogTopics[feeling(p)][0].split(' ')[0]
+const P=i=>S.p[i],age=p=>p.birth===null?99:Math.floor((S.t-p.birth)/24),kid=p=>p.birth!==null&&!p.graduated&&age(p)<15,mood=p=>angry(p)?'😡':p.act==='Slapen'?'💤':green(p)?'💚':p.v[0]<32?'🍴':p.v[1]<27?'🥱':p.v[2]<30?'🥺':p.v[3]<42?'😔':dialogTopics[feeling(p)][0].split(' ')[0]
 function locks(n,col){
  let x=Math.floor(n/10),y=n%10
  if(!x)return ''
@@ -751,7 +751,7 @@ function closet(page=0){
 let serial=0
 function face(p,happy=false){
  detail(p)
- let id='av'+ ++serial,A=skin[p.s],B=hair[p.h],C=shirt[p.c],ink='#262332',trousers=['#273149','#57503d','#a56a45','#32527d','#36313f','#f3e5d1'][p.pants],eyes=['#52826d','#824527','#5987b7','#554836','#64477b'][p.eye],sad=!happy&&['🥺','😔','🍴'].includes(mood(p)),sleep=!happy&&p.act==='Slapen',H=.65+p.height*.0038,W=.72+p.build*.0065,child=kid(p),y=188-104*H
+ let id='av'+ ++serial,A=skin[p.s],B=hair[p.h],C=shirt[p.c],ink='#262332',trousers=['#273149','#57503d','#a56a45','#32527d','#36313f','#f3e5d1'][p.pants],eyes=['#52826d','#824527','#5987b7','#554836','#64477b'][p.eye],mad=!happy&&angry(p),sad=!happy&&['😡','🥺','😔','🍴'].includes(mood(p)),sleep=!happy&&p.act==='Slapen',H=.65+p.height*.0038,W=.72+p.build*.0065,child=kid(p),y=188-104*H
  if(p.suit!=null){C=fabric[Math.floor(p.suit/36)];trousers=p.suit%36===0?A:C}
  let url=k=>'url(#'+id+k+')'
  let shapes=['M24 45Q24 9 60 10Q96 9 96 45L95 61Q91 86 60 87Q29 86 25 61Z','M24 45Q24 8 60 10Q96 8 96 45L94 62Q78 88 60 90Q42 88 26 62Z','M23 45Q21 10 60 10Q99 10 97 45L97 67Q97 86 78 86H42Q23 86 23 67Z','M29 45Q27 8 60 9Q93 8 91 45Q95 90 60 91Q25 90 29 45']
@@ -786,7 +786,7 @@ function face(p,happy=false){
  <path d="${shapes[p.jaw]}" fill="${A}"/><path d="${shapes[p.jaw]}" fill="${url('shade')}"/>
  ${[-1,1].map(m=>`<g transform="translate(${60+17*m} 55) scale(${-m} 1)">
  <ellipse cx="-4" cy="10" rx="8" ry="3" fill="#ed604b42"/>
- <path d="M-10 -10q8 ${sad?0:[-5,1,-8,-2,-2,-6,3,-9,0,4][p.brow]} 19 ${sad?-5:[0,5,-2,2,-5,4,-3,3,0,5][p.brow]}" stroke="${B}" stroke-width="${[2.5,4,2,5,3,4,2,3,2,1.8][p.brow]}" stroke-linecap="round" fill="none"/>
+ <path d="M-10 -10q8 ${mad?5:sad?0:[-5,1,-8,-2,-2,-6,3,-9,0,4][p.brow]} 19 ${mad?7:sad?-5:[0,5,-2,2,-5,4,-3,3,0,5][p.brow]}" stroke="${B}" stroke-width="${[2.5,4,2,5,3,4,2,3,2,1.8][p.brow]}" stroke-linecap="round" fill="none"/>
  ${sleep||p.eyeType===4?'<path d="M-9 0q8 6 18 0" stroke="#342430" stroke-width="2.6" fill="none"/>':`<g transform="rotate(${[0,-14,12,0][Math.floor(p.eyeType/5)]}) scale(${[1,.9,1.12,.68,1][p.eyeType%5]} ${[.84,1.19,.67,.79,1][p.eyeType%5]})">
  <path d="${p.eyeType>=15?"M-9 0A9 8 0 1 0 9 0A9 8 0 1 0 -9 0":p.eyeType>=10?"M-10 -4Q0 -7 10 -4Q0 15 -10 -4":"M-10 1Q-1 -14 10 0Q2 12 -10 1"}" fill="#fffdf8" stroke="${ink}" stroke-width="1.5"/><circle cx="1" r="5.6" fill="${eyes}"/><circle cx="1" r="3.7" fill="${ink}"/><circle cx="-.7" cy="-2" r="1.7" fill="white"/>${p.eyeType%5===0?'<path d="M-7 -2l-5-3m8 1-3-4" stroke="#241924" stroke-width="2"/>':''}</g>`}
  ${p.mark===1?'<path d="M-7 9h2m1 3h2m2-3h2" stroke="#854433" stroke-width="2"/>':''}
@@ -833,7 +833,7 @@ function privateNote(p,msg){
 p.notes??=[];p.notes.unshift({msg,t:time()});p.notes.splice(10)
 }
 function fancy(p,q){
-if(related(p,q)||!single(p)||!single(q)||p===q||p.crush!=null||p.cool>S.t)return
+if(related(p,q)||!single(p)||!single(q)||p===q||p.crush!=null||p.cool>S.t||bond(p,q).ex>S.t)return
 p.crush=q.i;p.since=S.t
 privateNote(p,say('Ik typ steeds een bericht aan @ en wis het weer.|Ik heb een hartje om de naam van @ getekend.|Waarom krijg ik het warm als @ naar me zwaait?|Ik ken de lach van @ al uit duizenden.').replace('@',q.n))
 let others=admirers(q).filter(o=>o!==p)
@@ -867,7 +867,7 @@ p.mate=q.i;p.crush=null;p.envy=null
 privateNote(p,'Ik durfde het bijna niet te geloven. '+q.n+' voelt hetzelfde!')
 }}
 function court(a,b,r){
-if(related(a,b)||!single(a)||!single(b))return false
+if(r.ex>S.t||r.fight||related(a,b)||!single(a)||!single(b))return false
 if(a.crush!==b.i&&b.crush!==a.i){
 let candidates=[a,b].filter(p=>p.crush==null)
 if(candidates.length){let p=pick(candidates);fancy(p,p===a?b:a)}
@@ -887,7 +887,7 @@ function settle(p){
 if(!green(p))return
 let q=P(p.envy.who);p.envy=null;p.peace=S.t+24;p.v[3]=clamp(p.v[3]+15)
 privateNote(p,'Ik heb rustig met '+q.n+' gepraat. Ik hoef niet alles zelf in te vullen.')
-if(p.mate===q.i){let r=bond(p,q);r.x=clamp(r.x+5);r.fight=false}
+if(p.mate===q.i){let r=bond(p,q);r.x=clamp(r.x+5)}
 }
 function feelings(i=focusId){
 focusId=i;let p=P(i),q=P(p.crush),m=P(p.mate)
@@ -898,7 +898,7 @@ back('Vertrouwelijk', '<article class=secret><b>'+p.n+'</b><p>'+(m?stages[bond(p
 function letGo(){let p=current();release(p,'Ik kies even voor mezelf.');p.envy=null;feelings()}
 function confess(){
 let p=current(),q=P(p.crush),r=bond(p,q)
-if(!single(p)||!single(q)||related(p,q))return feelings()
+if(r.ex>S.t||r.fight||!single(p)||!single(q)||related(p,q))return feelings()
 if(r.x<32){privateNote(p,'Ik wil '+q.n+' eerst beter leren kennen. Samen eropuit?');return feelings()}
 if(q.crush===p.i||(q.crush==null&&r.x>=55&&!(q.cool>S.t))){
 unite(p,q);r.stage=2;r.at=S.t;log(p.n+' heeft het verteld! '+q.n+' is ook verliefd.',[p,q],true)
@@ -908,7 +908,7 @@ feelings()
 }
 function heartBoard(){
 let adults=S.p.filter(p=>!kid(p))
-return '<h3>Hartzaken</h3><small>Geheimen blijven buiten het dagboek. Tik op een naam om advies te geven.</small>'+adults.filter(p=>admirers(p).length>1).map(p=>'<article class=secret><b>Liefdesdriehoek</b><p>'+admirers(p).map(q=>q.n).join(' en ')+' vallen voor '+p.n+'.</p></article>').join('')+adults.map(p=>btn(p.n+' · '+(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':p.mate!==null?'Samen met '+P(p.mate).n:'Vrijgezel'),'feelings('+p.i+')',green(p)||p.crush!=null?'wide heart':'wide')).join('')
+return btn('Liefde & drama','dramaBoard()','wide heart')+'<h3>Hartzaken</h3><small>Geheimen blijven buiten het dagboek. Tik op een naam om advies te geven.</small>'+adults.filter(p=>admirers(p).length>1).map(p=>'<article class=secret><b>Liefdesdriehoek</b><p>'+admirers(p).map(q=>q.n).join(' en ')+' vallen voor '+p.n+'.</p></article>').join('')+adults.map(p=>btn(p.n+' · '+(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':p.mate!==null?'Samen met '+P(p.mate).n:'Vrijgezel'),'feelings('+p.i+')',green(p)||p.crush!=null?'wide heart':'wide')).join('')
 }
 
 const taleParts=[[["In het natte zand", "Vlak naast een strandstoel", "Tussen de schelpen", "Aan de vloedlijn"], ["een flesje met een landkaart", "een schelp in de vorm van een oor", "een spoor van piepkleine voetjes", "een zandkasteel met een ophaalbrug"]], [["Onder het suikerpotje", "Op de achterkant van de kaart", "Op een servet", "Op het krijtbord bij de deur"], ["een tekening van een dansende koffieboon", "het recept voor geluk in drie stappen", "een liefdesbrief zonder naam", "een gedicht over een eenzame koek"]], [["Halverwege de wenteltrap", "Op de muur bij de ingang", "Naast het bovenste raam", "Achter de deur van de toren"], ["een oude zeekaart", "een foto van de allereerste vuurtorenwachter", "een lijst van gezonken schepen", "een krijttekening van een zeemeermin"]], [["Bij een kraam", "Onder een gestreept zeil", "Naast de bloemenstal", "Tussen twee manden"], ["een klok die achteruit liep", "een verzameling theelepeltjes", "een portret van een deftige hond", "een hoed met echte belletjes"]], [["Vlak voor de film", "In de pauze", "Tussen de trailers door", "Na de aftiteling"], ["een filmpje over onze pier", "een reclame voor onzichtbare sokken", "een blooper met een boot", "een opname van de allereerste eilandbioscoop"]], [["In een holle boom", "Bij het smalste paadje", "Onder een varen", "Tussen de wortels van een eik"], ["een deurtje op muizenhoogte", "een kring van rode paddenstoelen", "een miniatuurhuis van takjes", "een verzameling glimmende kastanjes"]], [["Aan de laatste steiger", "Naast een vissersboot", "Bij de oude kade", "Vlak bij de veerboot"], ["een bootje met een roze zeil", "een meeuw die op één poot sliep", "een boei met een snor", "een drijvende tuin"]], [["Bij de eerste klanken", "Tijdens het snelste liedje", "Midden in de zaal", "Onder de discobal"], ["een danser op rolschaatsen", "een draai op één been", "een polonaise van drie mensen", "een dans die verdacht veel op zwemmen leek"]], [["Naast de kassa", "Op het tafeltje bij de deur", "Bij de open keuken", "Achter de glazen vitrine"], ["een taart in de vorm van de flat", "een servet gevouwen als een zwaan", "een toren van suikerklontjes", "een broodje zo groot als een stuurwiel"]], [["Op een geel bloemetje", "Vlak naast het tuinpad", "Bij het water", "Tussen de orchideeën"], ["een vlinder met doorzichtige vleugels", "een rups met een kuifje", "een kevertje dat schitterde als goud", "een vlinder met een acht op elke vleugel"]], [["Op de grote sterrenkaart", "In het logboek", "Op het scherm bij de kijker", "In de koepel"], ["een sterrenbeeld dat op een lepel leek", "een foto van een zonnestorm", "een schets van een verre maan", "een afbeelding van een komeet met twee staarten"]], [["Vanuit het bakje", "Precies op het hoogste punt", "Op weg naar boven", "Bij de laatste ronde"], ["een dak vol bloemen", "een hart van stenen op het strand", "een zeilboot met een gouden vlag", "een enorme vlieger boven de flat"]], [["Achter de desk", "Naast de camera", "Bij de regietafel", "In een hoek van de studio"], ["een stapel afgekeurde grappen", "een kartonnen dubbelganger van de presentator", "een afstandsbediening met één knop", "een mok met het woord STILTE"]], [["In de etalage", "Op de hoogste plank", "Naast de toonbank", "Bij het voer"], ["een piepklein hondenregenjasje", "een hangmat voor hamsters", "een spiegel met een snaveltje", "een kasteel voor vissen"]], [["Op de smakenkaart", "In het receptenboek", "Op het bord aan de muur", "Naast de prijslijst"], ["een tekening van komkommerijs", "een foto van een ijstaart met elf lagen", "een advertentie voor warme ijsjes", "een schets van een dubbel hoorntje"]], [["Tussen de planken", "Bij de laatste lantaarn", "Onder de reling", "Aan het begin van de pier"], ["een muntje met een gat erin", "een klein koperen kompas", "een armbandje van schelpen", "een houten vis met een glimlach"]]]
@@ -921,11 +921,13 @@ function tripStory(a,b,j){
 }
 function meet(a,b,j=roll(trips.length),seasonal=false){
 let r=bond(a,b),[place,story]=trips[j],pair=a.mate===b.i,free=!related(a,b)&&a.mate===null&&b.mate===null&&!kid(a)&&!kid(b),old=r.stage
+if(r.fight){a.line=disputes[r.reason][r.first===a.i?1:2];b.line=disputes[r.reason][r.first===b.i?1:2];return}
 edition().visits[j]++;a.act=b.act=place;witness(a,b);witness(b,a);if(green(a)&&a.envy.who===b.i)settle(a);if(green(b)&&b.envy.who===a.i)settle(b)
 for(let p of [a,b]){p.v[2]=clamp(p.v[2]+26);p.v[3]=clamp(p.v[3]+7)}
 let msg=a.n+' & '+b.n+' · '+place,quote=seasonal||roll(10)===0?varied(a,specials[dateInfo().s],'season:'):roll(3)?tripStory(a,b,j):varied(a,split(story),'trip'+j+':')
-if(r.fight){r.fight=false;quote=say('We hebben het uitgepraat op een bankje.|Ik zei sorry. We begonnen tegelijk te praten.|We hebben de vrede getekend op een servetje.');msg=a.n+' en '+b.n+' maken het goed.'}
-else if(r.x>15&&roll(13)===0){r.fight=true;r.x-=12;quote=say('We wilden allebei gelijk hebben.|Ik maakte een grap die verkeerd viel.|Ik had moeten luisteren.|Ik was onze afspraak vergeten.');msg='Onenigheid tussen '+a.n+' en '+b.n;for(let p of [a,b])p.v[3]=28}
+if(r.x>15&&age(a)>=3&&age(b)>=3&&!issue(a)?.fight&&!issue(b)?.fight&&!(r.calm>S.t)&&roll(green(a)||green(b)?3:pair?6:11)===0){
+ fightStart(a,b,r);log(a.n+' en '+b.n+' hebben ruzie. '+disputes[r.reason][0]+'.',[a,b],true);return
+}
 else{
 r.x=clamp(r.x+10+roll(9)+(a.ho===b.ho?6:0)+(a.nature===b.nature?3:0))
 if(r.stage===0&&r.x>=22)r.stage=1
@@ -942,7 +944,7 @@ speak(a,quote);b.line=old!==r.stage?quote:r.fight?'Ik heb even tijd voor mezelf 
 log(msg+' ‘'+quote+'’',[a,b],old!==r.stage)
 }
 function tick(){
-S.t++;if(S.t%24===0){today();strange();edition()};let h=S.t%24,awake=[]
+S.t++;dramaTick();if(S.t%24===0){today();strange();edition()};let h=S.t%24,awake=[]
 if(h===8)S.cash+=15
 for(let p of S.p){
 if(p.crush!=null&&S.t-p.since>96)release(p,'Ik ben klaar voor iets nieuws.')
@@ -957,7 +959,7 @@ v[1]=clamp(v[1]-(p.nature===19||p.nature===23&&S.t%24>=18?3:4))
 if(v[0]<14){p.act='Even eten';v[0]+=43;p.line='Ik heb zelf iets lekkers gepakt.';continue}
 if(age(p)<3){p.act='Bij familie';p.line=say('Agu!|Ba-ba-ba!|Giechel!');v[2]=80;continue}
 if(p.display!=null&&roll(10)===0){p.act='Cadeautijd';p.line=phrase(p,19);awake.push(p);continue}
-p.act=hobbies[p.ho];p.line=phrase(p,feeling(p)<=4||feeling(p)<=6&&roll(2)?feeling(p):roll(3)?15:21);awake.push(p)
+p.act=hobbies[p.ho];p.line=phrase(p,feeling(p)>=22||feeling(p)<=4||feeling(p)<=6&&roll(2)?feeling(p):roll(3)?15:21);awake.push(p)
 }
 for(let n=0;n<Math.ceil(S.p.length/7)&&awake.length>1;n++){
 let a=pick(awake),b=awake.includes(P(a.crush))&&roll(2)?P(a.crush):awake.includes(P(a.mate))&&roll(3)?P(a.mate):pick(awake.filter(p=>p!==a))
@@ -1039,12 +1041,12 @@ $('#jump').hidden=!!S.real
 today();S.p.forEach(detail);S.p.forEach(initWork);
 save()
 $('nav').innerHTML=['🏝️ Eiland','📖 Dagboek','💗 Album','⚙️ Spel'].map((s,i)=>btn('<span>'+s.split(' ')[0]+'</span>'+s.split(' ')[1],'tab='+i+';render();scrollTo(0,0)',i===tab?'on':'')).join('')+btn('<span>🛋️</span>Wonen','storeHomes()','')
-$('main').innerHTML=tab===0?`<div class=row style="margin-bottom:10px"><b id=clockNow>${clockText()}</b><b>🐚 ${S.cash}</b><button id=fun onclick="hub()">Eilandpret</button></div>${S.offerClock?btn('◷ Nieuw · Kies realtime of speeltempo','clockMenu()'):''}${S.recap?btn('Welkom terug · '+S.recap.count+' uur bijgewerkt ✕','delete S.recap;tab=1;render()'):''}${dayBar()}${mapView()}<div class="grid shortcuts"><button onclick="openGifts()">🎁 Cadeaus</button><button onclick="workList()">💼 Banen</button><button onclick="boutique()">👗 Modehuis</button><button onclick="closet()">🧥 Kledingkast</button><button onclick="petShop()">🐾 Dierenwinkel</button><button onclick="broadcast()">📺 DuinTV</button><button onclick="families()">🏡 Gezinnen</button><button onclick="schoolView()">🏫 School</button></div>${!S.odd.choice?btn(odd[S.odd.id][0]+' '+odd[S.odd.id][1]+' ›','oddView()','wide heart'):''}<button id=news onclick="tab=1;render()">${S.log[0].msg}</button><h3>Bewoners · ${S.p.length} ${S.p.length<48?btn('＋ Nieuw','edit()','go'):''}</h3><div class=grid>${S.p.map(p=>btn(stage(p)+p.n+'<small>'+p.act+'</small>','profile('+p.i+')','card')).join('')}</div>`:tab===1?btn('📰 De Duinpost','paper()','wide go')+'<h3>Dagboek</h3>'+entries(S.log):tab===2?heartBoard()+'<h3>Familiealbum</h3>'+S.p.filter(p=>p.mate>p.i).map(p=>btn(p.n+' & '+P(p.mate).n+' · '+stages[bond(p,P(p.mate)).stage],'profile('+p.i+')')).join('')+entries(S.album):`<h2>Duinhaven · 1.0</h2><article><b>Nieuw op het eiland</b><p>Probeer kleding en hoofddeksels in het Modehuis. De kast wordt gedeeld. Tik op Basisoutfit om weer je gewone kleding te dragen.</p><p>Kies via Aanpassen een tweede eigenschap. Bij Haar blader je per tien kapsels. Bij Werk kun je alle 60 banen filteren op locatie.</p><p>Vraag een bewoner hoe het gaat met Praten. Met Advies geven kies je mee over een hobby of uitje. Bewoners onthouden je keuze.</p></article>${btn("Beginscherm","welcome()")}${btn('Tijd instellen','clockMenu()','wide go')}<article><b>De Boulevard</b><p>Bezoek de acht nieuwe plekken op de tweede kaart. Kies Personeel om een bewoner aan het werk te zetten. DuinTV toont een automatisch dagoverzicht. Bezoek het restaurant voor een diner voor twee via Date plannen.</p>De dierenwinkel krijgt elke twee dagen vijf nieuwe soorten tot dag 19. Tik op een dier in huis om te spelen of te voeren. Zeldzame cadeaus verschijnen vanaf dag 4, legendarische vanaf dag 20.</article><article><b>Seizoenen en feesten</b><p>Tik op de datum voor je feestalbum. In realtime volgt de kalender je telefoon. Op speeltempo duurt elk seizoen zeven dagen. Vier één feest per dag en verzamel twintig stempels.</p>De Duinpost bewaart zeven edities met nieuws uit jouw eiland. Het weer is onderdeel van het spel.</article><article>Via Eilandpret speel je drie spellen, ontdek je dromen en bepaal je de afloop van een bijzondere gebeurtenis. Per spel kun je eenmaal per dag acht schelpen verdienen. Elke bewoner bewaart vijf dromen.</article><article><b>Cadeaus en werk</b><p>In de cadeauwinkel staan 200 cadeaus en elke dag vijf aanbiedingen. Geef de dagwens om de geluksbalk te vullen. Een hartje betekent dat het cadeau bij de hobby of het karakter past. Kies Ontvangen om een ander cadeau in de woning te tonen.</p>Volwassenen werken automatisch. Na drie diensten volgt promotie, tot niveau vijf. Via Banen kun je voor iemand een andere baan kiezen.</article><article>Tik op een plek om te zien wie er is of om twee bewoners uit te nodigen. Tik op de Duinflat en kies een raam. Licht aan betekent dat er iemand thuis is, ook tijdens het slapen. Wie op pad is zie je op de bestemming.<p>Bij Wonen kies je een compleet interieur. Zes zijn gratis. Tot dag 19 komen er nieuwe kamers bij. Elke kamer heeft een verborgen voorkeur voor één karakter. Ontdek de reactie door een kamer te plaatsen. Een favoriet geeft elke ochtend tien gelukspunten. In het album zie je geheime liefdes en kun je advies geven. Alleen volwassenen worden verliefd.</p></article><article>Realtime volgt je telefoon. Het eiland werkt per heel uur bij. Na afwezigheid worden maximaal zeven dagen ingehaald. In de versnelde standen pauzeert het spel bij bezoeken en op de achtergrond.<p>Bewoners eten zelf als ze erg veel trek krijgen. Via Markt of Eten geven kies je uit vijf willekeurige producten per speeldag. Er is altijd gratis fruit. Ieder product komt aan bod voor de categorie opnieuw wordt geschud. Ontdek ieders favoriet voor extra geluk. Elke ochtend om acht uur krijg je 15 schelpen.</p>Laat twee volwassenen vaker samen op pad gaan. Geef ze tijd tussen afspraken. Ze kunnen verliefd worden, trouwen, verhuizen en een kindje krijgen. Via Gezinnen kun je ook een schoolkind opnemen. Kinderen gaan na 3 speeldagen naar school, worden na 9 dagen tiener en na 15 dagen volwassen. Ze krijgen dan een eigen huis en werk. In realtime gaat de school van maandag tot en met vrijdag open. Op speeltempo begint de schoolweek op speeldag 1.<p>Er is plek voor 48 bewoners, inclusief baby's. Houd dus ruimte vrij!</p></article><article>Je eiland wordt lokaal in deze browser bewaard. Het dagboek toont de laatste 150 gebeurtenissen. Mijlpalen blijven in het album.</article>`
+$('main').innerHTML=tab===0?`<div class=row style="margin-bottom:10px"><b id=clockNow>${clockText()}</b><b>🐚 ${S.cash}</b><button id=fun onclick="hub()">Eilandpret</button></div>${S.offerClock?btn('◷ Nieuw · Kies realtime of speeltempo','clockMenu()'):''}${S.recap?btn('Welkom terug · '+S.recap.count+' uur bijgewerkt ✕','delete S.recap;tab=1;render()'):''}${dramaBadge()}${dayBar()}${mapView()}<div class="grid shortcuts"><button onclick="openGifts()">🎁 Cadeaus</button><button onclick="workList()">💼 Banen</button><button onclick="boutique()">👗 Modehuis</button><button onclick="closet()">🧥 Kledingkast</button><button onclick="petShop()">🐾 Dierenwinkel</button><button onclick="broadcast()">📺 DuinTV</button><button onclick="dramaBoard()">🌩 Liefde & drama</button><button onclick="families()">🏡 Gezinnen</button><button onclick="schoolView()">🏫 School</button></div>${!S.odd.choice?btn(odd[S.odd.id][0]+' '+odd[S.odd.id][1]+' ›','oddView()','wide heart'):''}<button id=news onclick="tab=1;render()">${S.log[0].msg}</button><h3>Bewoners · ${S.p.length} ${S.p.length<48?btn('＋ Nieuw','edit()','go'):''}</h3><div class=grid>${S.p.map(p=>btn(stage(p)+p.n+'<small>'+p.act+'</small>','profile('+p.i+')','card')).join('')}</div>`:tab===1?btn('📰 De Duinpost','paper()','wide go')+'<h3>Dagboek</h3>'+entries(S.log):tab===2?heartBoard()+'<h3>Familiealbum</h3>'+S.p.filter(p=>p.mate>p.i).map(p=>btn(p.n+' & '+P(p.mate).n+' · '+stages[bond(p,P(p.mate)).stage],'profile('+p.i+')')).join('')+entries(S.album):`<h2>Duinhaven · 1.1</h2><article><b>Liefde & drama</b><p>Ruzies kunnen vanzelf overgaan. Onder Liefde & drama kun je helpen. Na langdurige of herhaalde ruzie kunnen echtgenoten om een scheiding vragen. Alleen jouw ja beëindigt hun huwelijk.</p><p>Probeer kleding en hoofddeksels in het Modehuis. De kast wordt gedeeld. Tik op Basisoutfit om weer je gewone kleding te dragen.</p><p>Kies via Aanpassen een tweede eigenschap. Bij Haar blader je per tien kapsels. Bij Werk kun je alle 60 banen filteren op locatie.</p><p>Vraag een bewoner hoe het gaat met Praten. Met Advies geven kies je mee over een hobby of uitje. Bewoners onthouden je keuze.</p></article>${btn("Beginscherm","welcome()")}${btn('Tijd instellen','clockMenu()','wide go')}<article><b>De Boulevard</b><p>Bezoek de acht nieuwe plekken op de tweede kaart. Kies Personeel om een bewoner aan het werk te zetten. DuinTV toont een automatisch dagoverzicht. Bezoek het restaurant voor een diner voor twee via Date plannen.</p>De dierenwinkel krijgt elke twee dagen vijf nieuwe soorten tot dag 19. Tik op een dier in huis om te spelen of te voeren. Zeldzame cadeaus verschijnen vanaf dag 4, legendarische vanaf dag 20.</article><article><b>Seizoenen en feesten</b><p>Tik op de datum voor je feestalbum. In realtime volgt de kalender je telefoon. Op speeltempo duurt elk seizoen zeven dagen. Vier één feest per dag en verzamel twintig stempels.</p>De Duinpost bewaart zeven edities met nieuws uit jouw eiland. Het weer is onderdeel van het spel.</article><article>Via Eilandpret speel je drie spellen, ontdek je dromen en bepaal je de afloop van een bijzondere gebeurtenis. Per spel kun je eenmaal per dag acht schelpen verdienen. Elke bewoner bewaart vijf dromen.</article><article><b>Cadeaus en werk</b><p>In de cadeauwinkel staan 200 cadeaus en elke dag vijf aanbiedingen. Geef de dagwens om de geluksbalk te vullen. Een hartje betekent dat het cadeau bij de hobby of het karakter past. Kies Ontvangen om een ander cadeau in de woning te tonen.</p>Volwassenen werken automatisch. Na drie diensten volgt promotie, tot niveau vijf. Via Banen kun je voor iemand een andere baan kiezen.</article><article>Tik op een plek om te zien wie er is of om twee bewoners uit te nodigen. Tik op de Duinflat en kies een raam. Licht aan betekent dat er iemand thuis is, ook tijdens het slapen. Wie op pad is zie je op de bestemming.<p>Bij Wonen kies je een compleet interieur. Zes zijn gratis. Tot dag 19 komen er nieuwe kamers bij. Elke kamer heeft een verborgen voorkeur voor één karakter. Ontdek de reactie door een kamer te plaatsen. Een favoriet geeft elke ochtend tien gelukspunten. In het album zie je geheime liefdes en kun je advies geven. Alleen volwassenen worden verliefd.</p></article><article>Realtime volgt je telefoon. Het eiland werkt per heel uur bij. Na afwezigheid worden maximaal zeven dagen ingehaald. In de versnelde standen pauzeert het spel bij bezoeken en op de achtergrond.<p>Bewoners eten zelf als ze erg veel trek krijgen. Via Markt of Eten geven kies je uit vijf willekeurige producten per speeldag. Er is altijd gratis fruit. Ieder product komt aan bod voor de categorie opnieuw wordt geschud. Ontdek ieders favoriet voor extra geluk. Elke ochtend om acht uur krijg je 15 schelpen.</p>Laat twee volwassenen vaker samen op pad gaan. Geef ze tijd tussen afspraken. Ze kunnen verliefd worden, trouwen, verhuizen en een kindje krijgen. Via Gezinnen kun je ook een schoolkind opnemen. Kinderen gaan na 3 speeldagen naar school, worden na 9 dagen tiener en na 15 dagen volwassen. Ze krijgen dan een eigen huis en werk. In realtime gaat de school van maandag tot en met vrijdag open. Op speeltempo begint de schoolweek op speeldag 1.<p>Er is plek voor 48 bewoners, inclusief baby's. Houd dus ruimte vrij!</p></article><article>Je eiland wordt lokaal in deze browser bewaard. Het dagboek toont de laatste 150 gebeurtenissen. Mijlpalen blijven in het album.</article>`
 }
 let current=()=>P(focusId)
 function show(title,html){clearTimeout(tvTimer);D.innerHTML='<h3>'+title+btn('✕','D.close();render()','')+'</h3>'+html;if(!D.open)D.showModal();D.scrollTop=0;save()}
 function profile(i=focusId){focusId=i;let p=P(i);detail(p)
-show(p.n+' · '+(kid(p)?phase(p):traits[p.tr]),(inClass(p)?classroom([p]):trips.some(t=>t[0]===p.act)?locationPicture(trips.findIndex(t=>t[0]===p.act),[p]):homeScene(p))+(p.act==='Smullen'&&p.lastMeal!=null?'<span class="photo food'+p.lastMeal+'" style="width:95px;margin:6px auto"></span>':'')+'<center>'+(working(p)?jobs[p.job][0]+' · ':'')+p.act+' · '+hobbies[p.ho]+'<small>'+dialogTopics[feeling(p)][0]+' · '+psyche[p.nature][0]+'</small>'+'</center><div class=bubble>“'+p.line+'”</div>'+['Verzadiging','Energie','Gezelschap','Geluk'].map((l,j)=>'<div class=row>'+l+'<progress max=100 value='+p.v[j]+'></progress></div>').join('')+btn('Nr. '+(p.home+1)+' · '+titles[roomOf(p)]+' · Woonwinkel','decorate()')+'<p class=grid>'+btn('Eten geven','food()','go')+btn('Minigames','hub()','')+(p.dreams?.length?btn('Dromen','dreamBook()','heart'):'')+btn('Praten','talk()','go')+(age(p)>=3&&p.act!=='Slapen'&&!busy(p)&&feeling(p)>4?btn('Advies geven','advice()','heart'):'')+btn('Modehuis','boutique()','')+btn('Kledingkast','closet()','')+btn('Cadeau geven','openGifts()','heart')+btn('Huisdieren','petShop()','')+(kid(p)?'':btn('Werk','career()',''))+(inClass(p)?'<small>Op school tot 15.00 uur</small>':working(p)?'<small>Dienst tot '+p.shift.end%24+'.00 uur</small>':(age(p)>=3?btn('Samen uit','out()',''):'')+btn('Laten rusten','rest()',''))+btn('Aanpassen','edit(focusId)','')+btn('Contacten','links()','')+btn('Familie','familyView()','')+(pupil(p)?btn('Rapport','reportCard(focusId)','go'):'')+(kid(p)?'':btn(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':'Gevoelens','feelings()','heart'))+'</p><b>Herinneringen</b>'+entries(p.mem))}
+show(p.n+' · '+(kid(p)?phase(p):traits[p.tr]),(inClass(p)?classroom([p]):trips.some(t=>t[0]===p.act)?locationPicture(trips.findIndex(t=>t[0]===p.act),[p]):homeScene(p))+(p.act==='Smullen'&&p.lastMeal!=null?'<span class="photo food'+p.lastMeal+'" style="width:95px;margin:6px auto"></span>':'')+'<center>'+(working(p)?jobs[p.job][0]+' · ':'')+p.act+' · '+hobbies[p.ho]+'<small>'+dialogTopics[feeling(p)][0]+' · '+psyche[p.nature][0]+'</small>'+'</center>'+(issue(p)?.fight?btn('Ruzie met '+P(p.anger).n,'mediate('+p.i+','+p.anger+')','wide heart'):p.mate!=null&&bond(p,P(p.mate)).stage>=4?btn('Huwelijk met '+P(p.mate).n,'mediate('+p.i+','+p.mate+')'):'')+'<div class=bubble>“'+p.line+'”</div>'+['Verzadiging','Energie','Gezelschap','Geluk'].map((l,j)=>'<div class=row>'+l+'<progress max=100 value='+p.v[j]+'></progress></div>').join('')+btn('Nr. '+(p.home+1)+' · '+titles[roomOf(p)]+' · Woonwinkel','decorate()')+'<p class=grid>'+btn('Eten geven','food()','go')+btn('Minigames','hub()','')+(p.dreams?.length?btn('Dromen','dreamBook()','heart'):'')+btn('Praten','talk()','go')+(age(p)>=3&&p.act!=='Slapen'&&!busy(p)&&feeling(p)>4?btn('Advies geven','advice()','heart'):'')+btn('Modehuis','boutique()','')+btn('Kledingkast','closet()','')+btn('Cadeau geven','openGifts()','heart')+btn('Huisdieren','petShop()','')+(kid(p)?'':btn('Werk','career()',''))+(inClass(p)?'<small>Op school tot 15.00 uur</small>':working(p)?'<small>Dienst tot '+p.shift.end%24+'.00 uur</small>':(age(p)>=3?btn('Samen uit','out()',''):'')+btn('Laten rusten','rest()',''))+btn('Aanpassen','edit(focusId)','')+btn('Contacten','links()','')+btn('Familie','familyView()','')+(pupil(p)?btn('Rapport','reportCard(focusId)','go'):'')+(kid(p)?'':btn(green(p)?'Jaloers':p.crush!=null?'Geheime liefde':'Gevoelens','feelings()','heart'))+'</p><b>Herinneringen</b>'+entries(p.mem))}
 function back(t,s){show(t,btn('‹ '+current().n,'profile()')+s)}
 function links(){let p=current();back('Contacten',S.p.filter(q=>q!==p).map(q=>{let r=bond(p,q);return btn(q.n+' · '+(q.parents.includes(p.i)?'Kind':p.parents.includes(q.i)?'Ouder':related(p,q)?relation(p,q):r.fight?'Ruzie':r.x?stages[r.stage]:'Onbekend')+'<small>Appartement '+(q.home+1)+' · Band '+r.x+'/100</small>','profile('+q.i+')')}).join(''))}
 function rest(){let p=current();p.act='Slapen';dreamFor(p);p.v[1]=100;p.line='Nog vijf minuutjes…';profile()}
@@ -1058,6 +1060,8 @@ function varied(p,arr,key){
  return x
 }
 function feeling(p){
+ if(angry(p))return 22
+ if(p.act!=='Slapen'&&p.cool>S.t&&p.divorceTime+48>S.t)return 23
  let [food,energy,social,joy]=p.v
  return p.act==='Slapen'?17:food<32?0:energy<27?1:green(p)?4:social<30?2:joy<42?3:inClass(p)?8:working(p)?(rankOf(p,p.job)===1&&p.nature%4===0?18:20):p.thanks===S.t?19:p.act==='Smullen'&&food>75?10:p.crush!=null?5:p.mate!=null?6:p.shiftDay===day()&&p.earned?16:joy>85?9:p.act===hobbies[p.ho]&&p.nature%3===0?15:companion(p)?7:kid(p)?14:[12,11,13,14,13,11][p.tr]
 }
@@ -1071,6 +1075,8 @@ function workWords(p){
  return paired(p,'job',split('Ik ga zo @.|Mijn taak vandaag? @.|Ik moet nog @.|Vandaag mag ik @.|Ik ben bezig met het volgende klusje: @.|Op mijn lijstje staat nog één ding: @.').map(x=>x.replace('@',task)),split('Daar heb ik mijn handen vol aan.|Kom je straks kijken?|Ik wil het goed doen.|Ik neem er de tijd voor.|Daarna heb ik wel een pauze verdiend.|Dat vraagt best wat aandacht.|Ik leer er veel van.|Ik ben benieuwd hoe het gaat.'))
 }
 function phrase(p,k){
+ if(k===22){let r=issue(p),q=P(p.anger);return varied(p,[disputes[r.reason][r.first===p.i?1:2],'Ik ben nog boos op '+q.n+'.','Ik wil even niet met '+q.n+' praten.',r.ask?'Ik twijfel echt aan ons huwelijk.':'Ik moet even afkoelen.','Vraag me straks nog eens hoe het gaat.'],'mad:')}
+ if(k===23)return varied(p,split('Het is even wennen, zo zonder partner.|Ik heb tijd nodig om dit te verwerken.|Ik probeer weer mijn eigen ritme te vinden.|Fijn dat je even langskomt.'),'split:')
  if(k===20)return workWords(p)
  if(k===21)return paired(p,k,psyche[p.nature].slice(1),split('Herken je dat?|Dat hoort een beetje bij mij.|Zo ben ik nu eenmaal.|Is het je al eens opgevallen?|Hoe is dat bij jou?'))
  let arg=[foods[p.fav],,,,P(p.envy?.who)?.n,P(p.crush)?.n,P(p.mate)?.n,companion(p)?.name,,,,,,,,hobbies[p.ho].toLowerCase()][k]
@@ -1083,7 +1089,7 @@ function talk(){
  if(p.mate!=null)opts.push(6)
  if(p.crush!=null)opts.push(5)
  if(companion(p))opts.push(7)
- if(k>4&&![8,17,18,20].includes(k)&&p.lastChat===S.t)k=varied(p,[...new Set(opts)].filter(t=>t!==p.lastTopic),'topic:')
+ if(k>4&&![8,17,18,20,22,23].includes(k)&&p.lastChat===S.t)k=varied(p,[...new Set(opts)].filter(t=>t!==p.lastTopic),'topic:')
  p.line=phrase(p,k);p.lastTopic=k;p.lastChat=S.t
  if(k!==17){v[2]=clamp(v[2]+(p.nature===12?30:22));v[3]=clamp(v[3]+(p.nature===7||p.nature===3?12:9))}
  profile()
@@ -1127,7 +1133,7 @@ function feed(i){
  log(p.n+(g===1?' dronk ':' at ')+foods[i]+(fav?' ♥ Favoriet!':''),[p]);profile()
 }
 function out(){let p=current();back('Wie gaat mee?',S.p.filter(q=>q!==p&&!busy(q)&&age(q)>=3).map(q=>btn(q.n+' · '+bond(p,q).x+'/100','where('+q.i+')')).join('')||'Er is nu niemand beschikbaar.')}
-function where(i){back('Met '+P(i).n,'<div class=grid>'+trips.map(([l],j)=>btn(l,'meet(current(),P('+i+'),'+j+');profile()')).join('')+'</div>')}
+function where(i){if(bond(current(),P(i)).fight)return mediate(focusId,i);back('Met '+P(i).n,'<div class=grid>'+trips.map(([l],j)=>btn(l,'meet(current(),P('+i+'),'+j+');profile()')).join('')+'</div>')}
 let draft
 const sections=['Bouw','Gezicht','Haar','Outfit','Profiel']
 const fields=[
@@ -1353,7 +1359,7 @@ function appoint(j,k,i,now){
  if(now&&p.shiftDay!==day())punch(p,jobs[k][2])
  log(p.n+' werkt nu als '+jobs[k][0].toLowerCase()+' bij '+trips[j][0]+'.',[p]);visit(j)
 }
-function dateOK(a,b){return a!==b&&!kid(a)&&!kid(b)&&!busy(a)&&!busy(b)&&!related(a,b)&&(a.mate===null&&b.mate===null||a.mate===b.i)}
+function dateOK(a,b){return a!==b&&!kid(a)&&!kid(b)&&!busy(a)&&!busy(b)&&!bond(a,b).fight&&!(bond(a,b).ex>S.t)&&!related(a,b)&&(a.mate===null&&b.mate===null||a.mate===b.i)}
 function chooseDate(j,i=-1){
  let list=S.p.filter(p=>i<0?S.p.some(q=>dateOK(p,q)):dateOK(P(i),p))
  show('Date · '+trips[j][0],btn('‹ Terug','visit('+j+')')+'<p>'+(i<0?'Wie wil je op date sturen?':'Met wie gaat '+P(i).n+' op date?')+'</p>'+list.map(p=>btn(p.n+(p.mate!==null?' ♥ '+P(p.mate).n:''),i<0?'chooseDate('+j+','+p.i+')':'goDate('+j+','+i+','+p.i+')')).join('')+'<small>Voor twee vrije volwassen singles of een bestaand stel. Familieleden kunnen samen een gewoon uitje maken.</small>')
@@ -1386,7 +1392,7 @@ function serve(n,i,k){
 }
 function invite(j,id=-1){
 if(S.p.filter(q=>!busy(q)&&age(q)>=3).length<2)return show('Uitje',btn('‹ Terug','visit('+j+')')+'<p>Er zijn nu te weinig bewoners vrij. Probeer het na werktijd.</p>')
-show(id<0?'Wie gaat er op pad?':'Wie gaat mee met '+P(id).n+'?',btn('‹ '+trips[j][0],'visit('+j+')')+S.p.filter(q=>q.i!==id&&!busy(q)&&age(q)>=3).map(q=>btn(q.n,id<0?'invite('+j+','+q.i+')':'meet(P('+id+'),P('+q.i+'),'+j+');visit('+j+')')).join(''))
+show(id<0?'Wie gaat er op pad?':'Wie gaat mee met '+P(id).n+'?',btn('‹ '+trips[j][0],'visit('+j+')')+S.p.filter(q=>q.i!==id&&!busy(q)&&age(q)>=3&&(id<0||!bond(P(id),q).fight)).map(q=>btn(q.n,id<0?'invite('+j+','+q.i+')':'meet(P('+id+'),P('+q.i+'),'+j+');visit('+j+')')).join(''))
 }
 const giftNames=split('Analoge camera|Instantcamera|Telelens|Statief|Cameratas|Verrekijker|Onderwatercamera|Fotoalbum|Landschapsfoto|Cameradrone|Surfplank|Skateboard|Strandbal|Zwembril|Zwemvliezen|Snorkelmasker|Hardloopschoenen|Basketbal|Tennisracket|Voetbal|Yogamat|Gouden beker|Bokshandschoenen|Fietshelm|Frisbee|Keukenmachine|Deegroller|Garde|Koekvormpjes|Kookboek|Schort|Taartstolp|Ovenwant|Keukenweegschaal|Mengkommen|Wafelijzer|Espressopot|Theepot|Stippenmok|Picknickmand|Gitaar|Microfoon|Koptelefoon|Vinylplaat|Ukelele|Keyboard|Saxofoon|Viool|Trommel|Retro radio|Gieter|Cactus|Bonsai|Tuinhandschoenen|Tuinschepje|Zonnebloem|Orchidee|Bloempot|Plantenterrarium|Vogelhuisje|Tulpen|Regenlaarzen|Windgong|Vlindernet|Tuinkabouter|Aquarelverf|Penselen|Schilderspalet|Schildersezel|Schetsboek|Kleurpotloden|Vulpen|Kleibuste|Miniatuurschilderij|Borduurring|Teddybeer|Knuffelkonijn|Knuffelpanda|Knuffelpinguïn|Knuffelkat|Houten trein|Speelgoedauto|Hobbelpaard|Speelgoedrobot|Bouwblokken|Vlieger|Jojo|Puzzelkubus|Schaakspel|Speelkaarten|Avonturenroman|Stripboeken|Sneeuwbol|Kompas|Telescoop|Tent|Rugzak|Wandelschoenen|Kampeerlamp|Slaapzak|Rode roos|Chocoladehart|Hartjesketting|Gouden armband|Pareloorbellen|Polshorloge|Zonnebril|Sjaal|Muts|Zonnehoed|Portemonnee|Handtas|Parfum|Kroon|Vlinderdas|Geurkaars|Handgemaakte zeep|Bruisballen|Pantoffels|Badjas|Platenspeler|Wekker|Lavalamp|Zeilbootje|Wereldbol')
 const collections=split('Fotografie|Sport & zee|Keuken|Muziek|Tuin|Kunst|Knuffels|Speelgoed|Spellen|Boeken & ontdekken|Kamperen|Liefde & sieraden|Mode|Accessoires|Ontspanning|Woonkamer')
@@ -1621,7 +1627,7 @@ function relation(p,q){
  if(p.parents.some(x=>q.parents.includes(x)))return 'Broer of zus'
  if(p.parents.some(x=>P(x).parents.includes(q.i)))return 'Grootouder'
  if(q.parents.some(x=>P(x).parents.includes(p.i)))return 'Kleinkind'
- if(p.mate===q.i)return 'Partner'
+ if(p.mate===q.i)return bond(p,q).stage>=4?'Echtgenoot':'Partner'
  return related(p,q)?'Familie':''
 }
 const subjects=['Rekenen','Taal','Natuur','Muziek','Kunst','Bewegen']
@@ -1669,7 +1675,7 @@ function schoolTick(p,h){
 function mergeHomes(a,b){
  let kids=S.p.filter(q=>kid(q)&&(q.home===a.home||q.home===b.home))
  b.home=a.home
- for(let c of kids){c.home=a.home;c.parents=[...new Set([...c.parents,a.i,b.i])]}
+ for(let c of kids){c.home=a.home;if(c.parents.length<2)c.parents=[...new Set([...c.parents,a.i,b.i])].slice(0,2)}
 }
 function newChild(parents,years){
  let a=parents[0],p={...make(),birth:S.t-24*years,parents:parents.map(x=>x.i),home:a.home,phaseSeen:years?1:0,line:years?'Ik ben benieuwd naast wie ik morgen zit!':'Agu!'}
@@ -1821,6 +1827,7 @@ function seasonOut(){
 function doTrip(j){
  let a=P(+$('#one').value),b=P(+$('#two').value)
  if(a===b){$('#msg').textContent='Kies twee verschillende bewoners.';return}
+ if(bond(a,b).fight)return mediate(a.i,b.i)
  meet(a,b,j,true)
  show(a.n+' & '+b.n,seasonScene(dateInfo().s,[a,b])+'<article>'+S.log[0].msg+'</article>'+btn('Terug','calendarView()'))
 }
@@ -1886,8 +1893,8 @@ function ambience(){
  return [0,2,3].includes(s)?'<div class="drift d'+s+'" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="left:'+(i*9+2)+'%;animation-delay:-'+(i*1.67)+'s;animation-duration:'+(7+i%6)+'s"></i>').join('')+'</div>':''
 }
 function welcome(){
- D.classList.add('landing');D.setAttribute('aria-label','Duinhaven versie 1.0')
- D.innerHTML='<div class="coverart">'+islandArt(dateInfo().s)+'<span>VERSIE 1.0</span></div><div class="beach"><h1>Duinhaven</h1><div class="lineup">'+S.p.slice(0,5).map(p=>face(p,true)).join('')+'</div><p>'+S.p.length+' bewoners &nbsp; · &nbsp; '+clockText()+'</p>'+btn(fresh&&!entered?'Naar het eiland &nbsp; ›':'Verder spelen &nbsp; ›','enterIsland(0)','wide go')+btn('Speluitleg & instellingen','enterIsland(3)','wide')+'</div>'
+ D.classList.add('landing');D.setAttribute('aria-label','Duinhaven versie 1.1')
+ D.innerHTML='<div class="coverart">'+islandArt(dateInfo().s)+'<span>VERSIE 1.1</span></div><div class="beach"><h1>Duinhaven</h1><div class="lineup">'+S.p.slice(0,5).map(p=>face(p,true)).join('')+'</div><p>'+S.p.length+' bewoners &nbsp; · &nbsp; '+clockText()+'</p>'+btn(fresh&&!entered?'Naar het eiland &nbsp; ›':'Verder spelen &nbsp; ›','enterIsland(0)','wide go')+btn('Speluitleg & instellingen','enterIsland(3)','wide')+'</div>'
  if(!D.open)D.showModal();D.scrollTop=0
 }
 let entered=false
@@ -1935,5 +1942,84 @@ jobs.push(["Wafelbakker", 14, 10, "een warm hoorntje oprollen"]);toolsAt.push('�
 jobs.push(["Steltenloper", 15, 17, "op één stelt balanceren"]);toolsAt.push('🎪')
 jobs.push(["Straatmuzikant", 15, 18, "een verzoeknummer op gehoor spelen"]);toolsAt.push('🎸')
 const tasks=["een tegenlichtfoto maken", "een beginner leren surfen", "brooddeeg kneden", "twee platen in elkaar laten overlopen", "vogelnesten tellen", "een portret schilderen", "de projector afstellen", "een schip naar de steiger begeleiden", "melk opschuimen", "de tango voordoen", "een boeket samenstellen", "het decor afwerken", "de dagschotel bereiden", "de bloemen water geven", "de telescoop scherpstellen", "de gondels controleren", "de hoofdpunten voorlezen", "de dieren voeren", "een nieuwe ijssmaak testen", "de lampjes op de pier afstellen", "de stroming inschatten", "een toren van nat zand bouwen", "de duikbrillen controleren", "de trektijd van witte thee bepalen", "rozen van marsepein maken", "de lamp op zee richten", "de windrichting meten", "de geschiedenis van de toren vertellen", "dunne plakjes oude kaas schaven", "de mooiste jasjes uitstallen", "een steen in een ring zetten", "de popcorn gelijkmatig zouten", "een tekenfilm inspreken", "een recensie zonder spoilers schrijven", "uilen aan hun roep herkennen", "beschadigde takken weghalen", "de koningin in de bijenkast vinden", "achteruit aanmeren", "een scheur in een grootzeil dichten", "de fuiken ophalen", "een openingsdans bedenken", "pailletten op een mantel naaien", "de hoogste noot zuiver spelen", "het deeg in de lucht ronddraaien", "drie borden tegelijk dragen", "de glazen streeploos drogen", "de stippen op de vleugels tellen", "stekjes verpotten", "de baan van een komeet berekenen", "een lens polijsten", "de lagers van het rad smeren", "de wachtrij in goede banen leiden", "de presentator scherp in beeld houden", "een buur interviewen", "het juiste camerastandpunt kiezen", "de vacht rond de oren bijknippen", "de watertemperatuur controleren", "een warm hoorntje oprollen", "op één stelt balanceren", "een verzoeknummer op gehoor spelen"]
+const disputes=[
+ ['Een grap ging te ver','Iedereen lachte. Ik ook, maar alleen omdat ik me schaamde.','Ik dacht echt dat we er allebei om konden lachen.','Ik had moeten vragen hoe die grap aankwam.'],
+ ['Een vergeten afspraak','Ik heb in mijn eentje staan wachten.','Ik was de tijd vergeten. Nu lijkt het alsof het me niets kan schelen.','Ik zet onze afspraak voortaan meteen in mijn agenda.'],
+ ['Een doorverteld geheim','Ik vertelde het in vertrouwen.','Ik besefte pas te laat dat het privé was.','Ik vertel voortaan niets door zonder het eerst te vragen.'],
+ ['Een geleend voorwerp','Ik wil mijn spullen terug zonder er drie keer om te vragen.','Ik dacht dat ik het nog even mocht houden.','Ik breng het terug en spreek voortaan een datum af.'],
+ ['Een onderbreking','Ik kon mijn verhaal niet eens afmaken.','Ik dacht dat ik hielp door meteen een oplossing te bedenken.','Ik luister eerst. Advies kan altijd nog.'],
+ ['Een foto zonder toestemming','Ik wilde helemaal niet dat iedereen die foto zag.','Ik vond ons er zo leuk op staan. Ik vergat het te vragen.','Ik haal de foto weg. Volgende keer beslissen we samen.'],
+ ['Geld uitgeven','We zouden toch samen sparen?','Ik wilde ons juist een keer verwennen.','Bij grote aankopen overleggen we eerst.'],
+ ['Het huishouden','Ik ben het zat om steeds alles op te ruimen.','Ik zag niet hoeveel werk het was.','Ik neem de afwas en de was voor mijn rekening.'],
+ ['Te weinig tijd samen','Ik mis ons. We lijken wel twee losse eilanden.','Ik had niet door dat je je alleen voelde.','Ik hou een avond voor ons vrij.'],
+ ['Jaloezie','Toen ik jullie zag, voelde ik me buitengesloten.','Ik wist niet dat het je zo raakte.','Ik wil uitleggen wat er gebeurde en horen hoe jij het zag.']
+]
+function openIssues(){return Object.entries(S.links).filter(([k,r])=>r.fight).map(([k,r])=>{let [i,j]=k.split('-').map(Number);return [P(i),P(j),r]}).sort((a,b)=>Number(!!b[2].ask)-Number(!!a[2].ask))}
+function issue(p){return p.anger==null?null:S.links[[p.i,p.anger].sort((a,b)=>a-b).join('-')]}
+function angry(p){return issue(p)?.fight&&p.act!=='Slapen'}
+function married(a,b,r){return a.mate===b.i&&b.mate===a.i&&r.stage>=4}
+function fightStart(a,b,r){
+ let pool=[0,1,2,3,4,5];if(a.home===b.home&&a.mate===b.i)pool.push(6,7);if(a.mate===b.i)pool.push(8)
+ r.reason=green(a)&&a.mate===b.i?9:pick(pool.filter(x=>x!==r.reason))
+ r.first=a.i;r.fight=true;r.start=S.t;r.ask=false;r.strikes=(S.t-r.previous<96?r.strikes||0:0)+1;r.previous=S.t;r.x=clamp(r.x-15)
+ for(let [p,q] of [[a,b],[b,a]]){p.anger=q.i;p.v[3]=Math.min(30,p.v[3]);p.line=disputes[r.reason][p===a?1:2]}
+}
+function reconcile(a,b,r,help=true){
+ let apology=disputes[r.reason??0][3]
+ r.fight=false;r.ask=false;r.x=clamp(r.x+(help?13:7));r.calm=S.t+18
+ for(let p of [a,b]){delete p.anger;p.v[3]=clamp(p.v[3]+23);p.line=p.i===r.first?'Dank je dat je naar me luisterde.':apology;if(p.envy?.who===(p===a?b:a).i)p.envy=null}
+ log(a.n+' en '+b.n+' hebben het uitgepraat. “'+apology+'”',[a,b])
+}
+function dramaTick(){
+ for(let a of S.p){if(a.anger==null||a.anger<a.i)continue;let b=P(a.anger),r=issue(a);if(!r?.fight)continue;
+ if(r.ask)continue
+ let t=S.t-r.start
+ if(t>=12&&married(a,b,r)&&!(r.pause>S.t)&&(r.strikes>=2||r.x<45||t>=24)){
+ r.ask=true;log(a.n+' en '+b.n+' twijfelen aan hun huwelijk. Ze wachten op jouw besluit.',[a,b],true)
+ }else if(t>=30||t>=7&&roll(10)===0)reconcile(a,b,r,false)
+ }
+}
+function dramaBadge(){
+ let all=openIssues(),n=all.filter(x=>x[2].ask).length
+ return n?btn('💔 Scheidingsverzoek · '+n+' open','dramaBoard()','wide heart'):all.length?btn('🌩 Ruzie op het eiland · '+all.length,'dramaBoard()','wide heart'):''
+}
+function dramaBoard(){
+ let all=openIssues()
+ show('Liefde & drama','<p>Geef bewoners even tijd of help ze het uit te praten. Een scheiding gebeurt alleen als jij ja kiest.</p>'+ (all.length?all.map(([a,b,r])=>btn((r.ask?'💔 ':'🌩 ')+a.n+' en '+b.n+'<small>'+(r.ask?'Scheidingsverzoek':disputes[r.reason][0])+' · '+(S.t-r.start)+' uur</small>','mediate('+a.i+','+b.i+')',r.ask?'wide heart':'wide')).join(''):'<article>Het is rustig in de flat.</article>')+'<h3>Huwelijken</h3>'+(S.p.filter(a=>a.mate!=null&&a.i<a.mate&&bond(a,P(a.mate)).stage>=4).map(a=>btn(a.n+' & '+P(a.mate).n+'<small>Getrouwd · Band '+bond(a,P(a.mate)).x+'/100</small>','mediate('+a.i+','+a.mate+')')).join('')||'<small>Nog geen getrouwde stellen.</small>')+(S.divorces?.length?'<h3>Uit elkaar</h3>'+S.divorces.map(([i,j,d])=>'<article>'+P(i).n+' en '+P(j).n+' · Dag '+d+'</article>').join(''):''))
+}
+function mediate(i,j){
+ let a=P(i),b=P(j),r=bond(a,b),d=disputes[r.reason??0],args=i+','+j
+ if(r.first===j)[a,b]=[b,a]
+ show(a.n+' & '+b.n,btn('‹ Liefde & drama','dramaBoard()')+'<div class=grid>'+stage(a)+stage(b)+'</div><center>'+stages[r.stage]+' · Band '+r.x+'/100</center>'+
+ (r.fight?'<h3>'+d[0]+'</h3><article><b>'+a.n+'</b> · '+d[1]+'</article><article><b>'+b.n+'</b> · '+d[2]+'</article>'+(r.ask?'<p>“Zo wil ik niet verder. Kunnen we scheiden?”</p>':btn('Help het uitpraten','resolveIssue('+args+')','wide go')):'<p>Er is nu geen ruzie.</p>')+
+ (married(a,b,r)?btn(r.ask?'Beslis over scheiding':'Scheiding bespreken','decision('+args+')','wide heart'):'')+btn(r.ask?'Later beslissen':'Terug','dramaBoard()'))
+}
+function resolveIssue(i,j){let a=P(i),b=P(j),r=bond(a,b);if(r.fight&&!r.ask){reconcile(a,b,r);render();return show('Weer goed',stage(P(r.first===i?j:i))+'<div class=bubble>'+disputes[r.reason][3]+'</div><p>'+a.n+' en '+b.n+' hebben het bijgelegd. Hun band is nu '+r.x+'/100.</p>'+btn('Liefde & drama','dramaBoard()','wide go'))}mediate(i,j)}
+function decision(i,j){
+ let a=P(i),b=P(j),r=bond(a,b);if(!married(a,b,r))return dramaBoard()
+ let shared=a.home===b.home,owner=shared?P(a.home):a,leaving=owner===a?b:a
+ let kids=shared?family(a).filter(kid):[]
+ show('Huwelijk beëindigen?', '<article><b>'+a.n+' & '+b.n+'</b><p>'+(shared?leaving.n+' verhuist naar appartement '+(leaving.i+1)+'. '+owner.n+' blijft in nummer '+(owner.home+1)+'.':'Ze houden ieder hun eigen appartement.')+'</p>'+(kids.length?'<p>'+kids.map(c=>c.n).join(', ')+' · Blijft bij '+owner.n+'. De familiebanden blijven bestaan.</p>':'')+'Deze beslissing kun je niet terugdraaien.</article>'+btn('Nee, blijf bij elkaar','verdictMarriage('+i+','+j+',false)','wide go')+btn('Later beslissen','dramaBoard()')+btn('Ja, laat ze scheiden','verdictMarriage('+i+','+j+',true)','wide heart'))
+}
+function verdictMarriage(i,j,yes){
+ let a=P(i),b=P(j),r=bond(a,b)
+ if(!married(a,b,r))return dramaBoard()
+ if(yes===true){
+ r.ask=false;r.fight=false;r.stage=0;r.x=10;r.at=S.t;r.ex=S.t+168;r.strikes=0
+ for(let p of [a,b]){
+ if(p.anger===(p===a?j:i))delete p.anger
+ p.home=p.i;p.mate=null;p.crush=null;p.envy=null;p.cool=S.t+48;p.divorceTime=S.t;p.v[3]=25;p.line='Ik moet nog wennen aan een leven apart.'
+ }
+ ;(S.divorces??=[]).unshift([i,j,day()])
+ log(a.n+' en '+b.n+' zijn gescheiden en wonen apart.',[a,b],true)
+ }else{r.pause=S.t+72;r.strikes=0;if(r.fight)reconcile(a,b,r);log(a.n+' en '+b.n+' blijven getrouwd.',[a,b])}
+ render();dramaBoard()
+}
+
+dialogTopics.push(['😡 Boos'],['💔 Verdrietig'])
+for(let [a,b,r] of openIssues()){
+ if(issue(a)?.fight&&issue(a)!==r||issue(b)?.fight&&issue(b)!==r){r.fight=false;continue}
+ r.start??=S.t;r.reason??=0;r.first??=a.i;a.anger=b.i;b.anger=a.i
+}
 S.hearts=true;D.onclose=()=>{clearTimeout(tvTimer);mini=null;syncClock();render()};launch();welcome()
 </script></html>
